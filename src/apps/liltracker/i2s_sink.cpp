@@ -30,6 +30,22 @@ I2SSink::I2SSink() {
         lilka::serial.err("Failed to install I2S driver");
         return;
     }
+#ifdef LILKA_I2S_MCLK
+    // Codec boards need MCLK; route pins through the driver so it can
+    // output the master clock (the manual gpio_matrix_out above covers
+    // boards without one).
+    esp_i2s::i2s_pin_config_t pinConfig = {
+        .mck_io_num = LILKA_I2S_MCLK,
+        .bck_io_num = LILKA_I2S_BCLK,
+        .ws_io_num = LILKA_I2S_LRCK,
+        .data_out_num = LILKA_I2S_DOUT,
+        .data_in_num = -1,
+    };
+    if (esp_i2s::i2s_set_pin(esp_i2s::I2S_NUM_0, &pinConfig) != ESP_OK) {
+        lilka::serial.err("Failed to set I2S pins");
+        return;
+    }
+#endif
     if (esp_i2s::i2s_zero_dma_buffer(esp_i2s::I2S_NUM_0) != ESP_OK) {
         lilka::serial.err("Failed to zero I2S DMA buffer");
         return;

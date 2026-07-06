@@ -5,6 +5,14 @@
 
 #include "keira/utils/mem.h"
 
+#ifdef KEIRA_MONO_DISPLAY
+// This board's SD card is on SDMMC, not SPI. Route direct SD usage there.
+// (Placed after all includes so <SD.h>'s own declarations are untouched.)
+#    include <SD_MMC.h>
+#    define SD SD_MMC
+#endif
+
+
 LilCatalogApp::LilCatalogApp() : App(K_S_LILCATALOG_APP), currentEntry{}, iconBuffer{}, downloadBuffer{} {
     setktStackSize(16384);
     path_catalog_folder = "/lilcatalog";

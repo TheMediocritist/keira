@@ -1,6 +1,14 @@
 #include "wav_sink.h"
 #include "synth.h"
 
+#ifdef KEIRA_MONO_DISPLAY
+// This board's SD card is on SDMMC, not SPI. Route direct SD usage there.
+// (Placed after all includes so <SD.h>'s own declarations are untouched.)
+#    include <SD_MMC.h>
+#    define SD SD_MMC
+#endif
+
+
 WAVSink::WAVSink(String filename) :
     filename(filename), bufferPos(0), numSamples(0), riffHeader(), fmtSubchunk(), dataSubchunk() {
     buffer = new uint8_t[65536];

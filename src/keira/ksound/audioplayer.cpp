@@ -56,7 +56,11 @@ bool AudioPlayer::play(lilka::Sound* sound, AudioOutput* customOutput) {
         ownsOutput = false;
     } else {
         AudioOutputI2S* i2s = new AudioOutputI2S();
+#ifdef LILKA_I2S_MCLK
+        i2s->SetPinout(LILKA_I2S_BCLK, LILKA_I2S_LRCK, LILKA_I2S_DOUT, LILKA_I2S_MCLK);
+#else
         i2s->SetPinout(LILKA_I2S_BCLK, LILKA_I2S_LRCK, LILKA_I2S_DOUT);
+#endif
         output = i2s;
         ownsOutput = true;
     }
@@ -66,6 +70,7 @@ bool AudioPlayer::play(lilka::Sound* sound, AudioOutput* customOutput) {
 
     // Begin playback
     generator->begin(source, output);
+    lilka::Audio::setAmpEnabled(true);
 
     // Set initial gain from system volume
     if (gain < 0) {
@@ -155,6 +160,7 @@ void AudioPlayer::audioTaskFunc(void* arg) {
 }
 
 void AudioPlayer::stopInternal() {
+    lilka::Audio::setAmpEnabled(false);
     // Stop the task if it's still running
     if (taskHandle != nullptr) {
         if (!finished) {

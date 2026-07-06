@@ -106,6 +106,14 @@
 #include "apps/icons/selectedfile.h"
 #include "apps/icons/selectedfolder.h"
 
+#ifdef KEIRA_MONO_DISPLAY
+// This board's SD card is on SDMMC, not SPI. Route direct SD usage there.
+// (Placed after all includes so <SD.h>'s own declarations are untouched.)
+#    include <SD_MMC.h>
+#    define SD SD_MMC
+#endif
+
+
 // very bad test
 // /sd/1 => /sd/1122/1
 // no need with status bar

@@ -1,7 +1,7 @@
 #pragma once
 
 // Default language
-#include "localizations/lang_uk.h"
+#include "localizations/lang_en.h"
 
 #ifdef LANG_EN
 #    include "localizations/lang_en.h"

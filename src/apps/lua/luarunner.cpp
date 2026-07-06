@@ -396,6 +396,11 @@ LuaLiveRunnerApp::LuaLiveRunnerApp() : AbstractLuaRunnerApp("Lua source run") {
 
 void LuaLiveRunnerApp::run() {
 #ifndef LILKA_NO_LUA
+#ifdef LILKA_SERIAL_CONTROLLER
+    // Live mode reads Lua source from Serial - stop the serial keyboard
+    // from eating the bytes, restore it when this app exits.
+    lilka::controller.setSerialInputEnabled(false);
+#endif
     // Drain the serial buffer
     Serial.setTimeout(10);
     while (Serial.available()) {
@@ -404,7 +409,12 @@ void LuaLiveRunnerApp::run() {
 
     while (1) {
         if (lilka::controller.getState().a.justPressed) {
-            return;
+            {
+#ifdef LILKA_SERIAL_CONTROLLER
+                lilka::controller.setSerialInputEnabled(true);
+#endif
+                return;
+            }
         }
 
         canvas->setFont(FONT_10x20);
@@ -426,7 +436,12 @@ void LuaLiveRunnerApp::run() {
             if (lilka::controller.getState().a.justPressed) {
                 // restore old rx buffer size
                 Serial.setRxBufferSize(256);
+                {
+#ifdef LILKA_SERIAL_CONTROLLER
+                lilka::controller.setSerialInputEnabled(true);
+#endif
                 return;
+            }
             }
             vTaskDelay(pdMS_TO_TICKS(15));
         }

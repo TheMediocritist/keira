@@ -37,7 +37,7 @@ void DiskApp::run() {
         canvas->fillScreen(lilka::colors::Black);
         canvas->drawCircle(x, y, radius, 0xFFFF);
         canvas->setCursor(16, 32);
-        canvas->println("FPS: " + String(1000 / (millis() - prevRenderTime)));
+        canvas->println("FPS: " + String(1000.0 / std::max<uint64_t>(1, millis() - prevRenderTime)));
         prevRenderTime = millis();
         queueDraw();
     }

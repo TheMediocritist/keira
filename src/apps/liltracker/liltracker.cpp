@@ -8,6 +8,14 @@
 #include "keira/utils/string.h"
 #include "icons/liltracker_icons.h"
 
+#ifdef KEIRA_MONO_DISPLAY
+// This board's SD card is on SDMMC, not SPI. Route direct SD usage there.
+// (Placed after all includes so <SD.h>'s own declarations are untouched.)
+#    include <SD_MMC.h>
+#    define SD SD_MMC
+#endif
+
+
 #define LILTRACKER_DIR "/liltracker"
 
 // Layout:

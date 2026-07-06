@@ -44,7 +44,7 @@ void BallApp::run() {
         canvas->fillCircle(x, y, radius, lilka::colors::Chrome_yellow);
         // Calculate FPS
         canvas->setCursor(16, 32);
-        canvas->println("FPS: " + String(1000 / (millis() - prevRenderTime)));
+        canvas->println("FPS: " + String(1000.0 / std::max<uint64_t>(1, millis() - prevRenderTime)));
 
         prevRenderTime = millis();
         queueDraw();

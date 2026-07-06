@@ -92,8 +92,13 @@ void MadPlayerApp::run() {
 
     // Create I2S output and analyzer (owned by this app)
     i2sOutput = new AudioOutputI2S();
+#ifdef LILKA_I2S_MCLK
+    i2sOutput->SetPinout(LILKA_I2S_BCLK, LILKA_I2S_LRCK, LILKA_I2S_DOUT, LILKA_I2S_MCLK);
+#else
     i2sOutput->SetPinout(LILKA_I2S_BCLK, LILKA_I2S_LRCK, LILKA_I2S_DOUT);
+#endif
     analyzer = new lilka::AudioOutputAnalyzer(i2sOutput);
+    lilka::Audio::setAmpEnabled(true);
 
     // Start playback via AudioPlayer
     lilka::AudioPlayer* player = &lilka::audioPlayer;
@@ -123,6 +128,7 @@ void MadPlayerApp::run() {
     }
 
     // Cleanup
+    lilka::Audio::setAmpEnabled(false);
     delete analyzer;
     analyzer = nullptr;
     delete i2sOutput;
