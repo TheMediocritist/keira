@@ -100,7 +100,11 @@ ScreenshotService::ScreenshotService() : Service("screenshot") {
 }
 
 bool ScreenshotService::saveScreenshot(lilka::Canvas* canvas) {
-#if defined(KEIRA_SCREENSHOT_BMP)
+#if defined(KEIRA_MONO_DISPLAY)
+    (void)canvas;
+    lilka::serial.err("Screenshot is not supported on the mono display (yet)");
+    return false;
+#elif defined(KEIRA_SCREENSHOT_BMP)
     BMPEncoder encoder(canvas->getFramebuffer(), canvas->width(), canvas->height());
 
     uint32_t length = encoder.getLength();

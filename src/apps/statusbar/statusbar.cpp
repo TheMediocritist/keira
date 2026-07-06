@@ -133,15 +133,7 @@ int StatusBarApp::drawWidget(StatusBarWidget* widget, int x, int availableWidth)
     if (widget->alignment == lilka::ALIGN_END) {
         x += widget->maxWidth - widgetWidth;
     }
-    if (widgetWidth == widget->maxWidth) {
-        canvas->draw16bitRGBBitmap(x, 0, widgetCanvas.getFramebuffer(), widget->maxWidth, 24);
-    } else {
-        //певно що так повільніше, але нам треба не весь canvas, а лише ту частину, що займає віджет
-        uint16_t* buf = widgetCanvas.getFramebuffer();
-        for (int row = 0; row < 24; row++) {
-            canvas->draw16bitRGBBitmap(x, row, buf + row * widget->maxWidth, widgetWidth, 1);
-        }
-    }
+    canvas->blitMono(&widgetCanvas, x, 0, widgetWidth, 24);
     return widgetWidth + 2;
 }
 

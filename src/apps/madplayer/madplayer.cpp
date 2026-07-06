@@ -197,15 +197,17 @@ void MadPlayerApp::mainWindow() {
     titleCanvas.drawTextAligned(
         fileName.c_str(), titleCanvas.width() / 2, titleCanvas.height() / 2, lilka::ALIGN_CENTER, lilka::ALIGN_CENTER
     );
-    const uint16_t* titleCanvasFB = titleCanvas.getFramebuffer();
+    // Mono port: framebuffer is 1bpp row-major, MSB-first; the rainbow color
+    // thresholds to white anyway, so just sine-shift the set bits.
+    const uint8_t* titleCanvasFB = titleCanvas.getFramebuffer();
+    const int16_t titleStride = titleCanvas.monoStride();
     uint16_t yOffset = canvas->height() - titleCanvas.height() - 8;
     float time = millis() / 1500.0f;
     for (int16_t x = 0; x < titleCanvas.width(); x++) {
         int16_t yShift = sinf(time + x / 25.0f) * 4 + yOffset;
         for (int16_t y = 0; y < titleCanvas.height(); y++) {
-            uint16_t color = titleCanvasFB[x + y * titleCanvas.width()];
-            if (color) {
-                canvas->drawPixel(x, y + yShift, color);
+            if (titleCanvasFB[y * titleStride + (x >> 3)] & (0x80 >> (x & 7))) {
+                canvas->drawPixel(x, y + yShift, lilka::colors::White);
             }
         }
     }
