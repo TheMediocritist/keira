@@ -225,6 +225,16 @@ void App::queueDraw() {
     canvas = backCanvas;
     backCanvas = buf;
 
+    // Persistent-canvas mode: after the swap, `canvas` is what was just
+    // displayed and `backCanvas` is the (stale) buffer we're about to draw
+    // into next. Copy displayed -> next so drawing continues on top of the
+    // real current frame instead of a two-frames-ago ghost.
+    if (persistentCanvas && canvas && backCanvas &&
+        canvas->width() == backCanvas->width() && canvas->height() == backCanvas->height()) {
+        memcpy(canvas->getFramebuffer(), backCanvas->getFramebuffer(),
+               (size_t)canvas->monoStride() * canvas->height());
+    }
+
     // Increment frameCount
     frame++;
 

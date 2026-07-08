@@ -69,6 +69,15 @@ protected:
     // Simple lilka::InputDialog
     String input(const String& title, const String& value = "", bool masked = false);
 
+    /// Enable persistent-canvas mode: after queueDraw() swaps the two
+    /// buffers, copy the just-displayed frame back into the writable
+    /// canvas so drawing accumulates instead of alternating between
+    /// two independent histories. ~15KB memcpy per swap, negligible on
+    /// this hardware.
+    void setPersistentCanvas(bool enabled) {
+        persistentCanvas = enabled;
+    }
+
     //////////////////////////////////////////////////////////////////////////
     //========================================================================
     //  App Canvas management
@@ -83,6 +92,13 @@ protected:
     void deinitCanvas();
     //////////////////////////////////////////////////////////////////////////
     lilka::Canvas* backCanvas = NULL;
+    // When true, queueDraw() also copies backCanvas back into canvas
+    // after swap so both buffers hold the same content. This preserves
+    // pixel history across frames - useful for games that draw
+    // incrementally (Playdate-style) or for exploratory pixel art.
+    // Default: false (cheap pointer swap; each frame is drawn from scratch,
+    // which is Keira's traditional model).
+    bool persistentCanvas = false;
     uint32_t frame = 0;
     uint32_t skippedFrames = 0; // Counted only in debug mode
     // TODO: lastFrame, FPS meter
