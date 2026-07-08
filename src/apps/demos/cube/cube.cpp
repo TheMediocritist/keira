@@ -95,6 +95,8 @@ void CubeApp::run() {
         {{1, -1, -1}, {1, -1, 1}},
     };
 
+    uint64_t prevRenderTime = 20;
+
     constexpr uint8_t size = sizeof(cube) / sizeof(cube[0]);
 
     line cube2[size];
@@ -111,9 +113,18 @@ void CubeApp::run() {
 
         float time = millis() / 1000.0f;
 
-        canvas->fillScreen(0);
-        drawLines(canvas, cube2, size, 1, (-time - 1) * 3.1415, (-time - 1) * 3.1415 * 1.3, 0xFFFF);
-        drawLines(canvas, cube, size, 3, time * 3.1415, time * 3.1415 * 1.3, -1);
+        canvas->fillScreen(lilka::colors::White);
+        drawLines(canvas, cube2, size, 1, (-time - 1) * 3.1415, (-time - 1) * 3.1415 * 1.3, lilka::colors::Black);
+        drawLines(canvas, cube, size, 3, time * 3.1415, time * 3.1415 * 1.3, lilka::colors::Black);
+
+        uint32_t now = millis();
+        uint32_t dt = now - prevRenderTime;
+        prevRenderTime = now;
+        float fps = (dt > 0) ? (1000.0f / dt) : 0.0f;
+        canvas->setCursor(16, 32);
+        canvas->setTextColor(lilka::colors::Black);
+        canvas->println("FPS: " + String(fps));
+
         queueDraw();
     }
 }

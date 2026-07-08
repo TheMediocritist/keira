@@ -186,15 +186,15 @@ void MadPlayerApp::mainWindow() {
     canvas->setCursor(32, 32 + 15);
     canvas->println("MadPlayer");
     canvas->println("------------------------");
-    canvas->println("A - Відтворення / пауза");
+    canvas->println("A - Pause / Resume");
     canvas->setFont(FONT_9x15_SYMBOLS);
     canvas->print("↑ / ↓");
     canvas->setFont(FONT_9x15);
-    canvas->println(" - Гучність");
-    canvas->println("B - Вихід");
+    canvas->println(" - Volume");
+    canvas->println("B - Exit");
     canvas->println("------------------------");
-    canvas->println("Гучність: " + String(currentGain));
-    if (currentFinished) canvas->println("Трек закінчився");
+    canvas->println("Volume: " + String(currentGain));
+    if (currentFinished) canvas->println("Track Finished");
 
     lilka::Canvas titleCanvas(canvas->width(), 20);
     titleCanvas.fillScreen(lilka::colors::Black);

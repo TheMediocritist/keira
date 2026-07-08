@@ -1,24 +1,48 @@
 #include "disk.h"
 
 DiskApp::DiskApp() : App("Disk") {
+    // setFlags(AppFlags::APP_FLAG_FULLSCREEN); 
+    // lilka::display.setAutoPresent(0);
+    // lilka::display.setDirtyMode(lilka::DirtyMode::Tracked);
+    setPersistentCanvas(true);
+    setFrameRate(30);
+    lilka::display.setDirtyMode(lilka::DirtyMode::Tracked);
+
 }
 
 void DiskApp::run() {
     float x = random(16, canvas->width() - 16);
     float y = random(16, canvas->height() - 16);
-    float xDir = 5;
-    float yDir = 5;
+    float prevX = x;
+    float prevY = y;
+    float xDir = 0.4;
+    float yDir = 0.4;
     int16_t radius = 16;
-    uint64_t prevRenderTime = millis();
+    uint64_t prevRenderTime = 20;
+    uint16_t frames = 0;
+
     while (1) {
         x += xDir;
         y += yDir;
         bool hit = false;
-        if (x < radius || x > canvas->width() - radius) {
+        if (x < radius ) {
+            x = radius;
             xDir *= -1;
             hit = true;
         }
-        if (y < radius || y > canvas->height() - radius) {
+        if (x > canvas->width() - radius) {
+            x = canvas->width() - radius;
+            xDir *= -1;
+            hit = true;
+        }
+
+        if (y < radius) {
+            y = radius;
+            yDir *= -1;
+            hit = true;
+        }
+        if (y > canvas->height() - radius) {
+            y = canvas->height() - radius;
             yDir *= -1;
             hit = true;
         }
@@ -34,11 +58,23 @@ void DiskApp::run() {
             return;
         }
 
-        canvas->fillScreen(lilka::colors::Black);
-        canvas->drawCircle(x, y, radius, 0xFFFF);
+        // canvas->fillScreen(lilka::colors::White);
+        canvas->fillCircle(prevX, prevY, radius, lilka::colors::White);  // erase old
+        canvas->fillCircle(x, y, radius, lilka::colors::Black);          // draw new
+        prevX = x; prevY = y;
+        
+        uint32_t now = millis();
+        uint32_t dt = now - prevRenderTime;
+        prevRenderTime = now;
+        float fps = (dt > 0) ? (1000.0f / dt) : 0.0f;
+        canvas->fillRect(16,16,100,32, lilka::colors::White);
+        canvas->setTextColor(lilka::colors::Black);
         canvas->setCursor(16, 32);
-        canvas->println("FPS: " + String(1000.0 / std::max<uint64_t>(1, millis() - prevRenderTime)));
-        prevRenderTime = millis();
+        canvas->println("FPS: " + String(fps));
+        canvas->setCursor(16, 48);
+        canvas->println("Frames: " + String(frames));
+        
         queueDraw();
+        frames +=1;
     }
 }

@@ -242,6 +242,16 @@ void App::queueDraw() {
 
     KMTX_UNLOCK(canvasMutex);
 
-    // Switch to a drawing task
-    taskYIELD();
+    // Pace the app loop to the requested frame rate (Playdate-style).
+    // vTaskDelayUntil uses absolute deadlines, so jitter in one frame
+    // doesn't accumulate into the next.
+    if (frameRateFps > 0) {
+        if (frameRateTick == 0) {
+            frameRateTick = xTaskGetTickCount();
+        }
+        vTaskDelayUntil(&frameRateTick, pdMS_TO_TICKS(1000 / frameRateFps));
+    } else {
+        // Uncapped: legacy behavior - just yield to the drawing task.
+        taskYIELD();
+    }
 }

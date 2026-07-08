@@ -154,8 +154,8 @@ int StatusBarApp::drawClock(lilka::Canvas* canvas) {
 }
 
 int StatusBarApp::drawMem(lilka::Canvas* canvas) {
-    auto colorRAM = lilka::colors::Red;
-    auto colorPSRAM = lilka::colors::Green;
+    auto colorRAM = lilka::colors::White;
+    auto colorPSRAM = lilka::colors::White;
 
     auto freeRAM = ESP.getFreeHeap();
     auto freePSRAM = ESP.getFreePsram();
@@ -165,11 +165,13 @@ int StatusBarApp::drawMem(lilka::Canvas* canvas) {
 
         int16_t padding = 2;
         int16_t barWidth = 24 - padding * 2;
-        int16_t barHeight = 10;
+        int16_t barHeight = 9;
         int16_t barWidthRAM = barWidth * (totalRAM - freeRAM) / totalRAM;
-        canvas->fillRect(padding, padding, barWidthRAM, barHeight / 2, colorRAM);
+        barWidthRAM = (barWidthRAM > 1) ? barWidthRAM : 1;
         int16_t barWidthPSRAM = barWidth * (totalPSRAM - freePSRAM) / totalPSRAM;
-        canvas->fillRect(padding, padding + barHeight / 2, barWidthPSRAM, barHeight / 2, colorPSRAM);
+        barWidthPSRAM = (barWidthPSRAM > 1) ? barWidthPSRAM : 1;
+        canvas->fillRect(padding, padding + 1, barWidthRAM, barHeight, colorRAM);
+        canvas->fillRect(padding, padding * 2 + barHeight + 1, barWidthPSRAM, barHeight, colorPSRAM);
         canvas->draw16bitRGBBitmapWithTranColor(0, 0, mem_img, lilka::colors::Black, 24, 24);
         return 24;
     } else {
@@ -232,7 +234,7 @@ int StatusBarApp::drawBattery(lilka::Canvas* canvas) {
     }
 
     if (icon) {
-        canvas->draw16bitRGBBitmapWithTranColor(xOffset, 0, icon, lilka::colors::Fuchsia, 16, 24);
+        canvas->draw16bitRGBBitmapWithTranColor(xOffset, 0, icon, lilka::colors::Black, 16, 24);
         if (level > -1) {
             // clang-format off
             auto fullHeight = 14;

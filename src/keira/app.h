@@ -78,6 +78,18 @@ protected:
         persistentCanvas = enabled;
     }
 
+    /// Cap this app's update loop to `fps` frames per second: queueDraw()
+    /// blocks until the next frame deadline (absolute-time scheduling, no
+    /// drift). 0 = uncapped (default, legacy behavior). Mirrors Playdate's
+    /// playdate.display.setRefreshRate().
+    void setFrameRate(uint32_t fps) {
+        frameRateFps = fps;
+        frameRateTick = 0; // re-anchor the schedule on next queueDraw
+    }
+    uint32_t getFrameRate() const {
+        return frameRateFps;
+    }
+
     //////////////////////////////////////////////////////////////////////////
     //========================================================================
     //  App Canvas management
@@ -99,6 +111,9 @@ protected:
     // Default: false (cheap pointer swap; each frame is drawn from scratch,
     // which is Keira's traditional model).
     bool persistentCanvas = false;
+    // Frame-rate cap (0 = uncapped) and the absolute-tick schedule anchor.
+    uint32_t frameRateFps = 0;
+    TickType_t frameRateTick = 0;
     uint32_t frame = 0;
     uint32_t skippedFrames = 0; // Counted only in debug mode
     // TODO: lastFrame, FPS meter

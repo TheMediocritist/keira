@@ -69,6 +69,7 @@ void AppManager::run() {
         }
 
         // Draw panel and top app
+        bool anyBlitted = false;
         for (App* app : {panel, topApp}) {
             if (app == panel) {
                 KMTX_LOCK(panelMtx);
@@ -88,19 +89,22 @@ void AppManager::run() {
                 renderToast(topApp->backCanvas);
             }
 
-            // Redraw app
+            // Redraw app: blit only. A single present after the loop pushes
+            // panel + app together, so a statusbar redraw never costs an
+            // extra panel refresh or shows a stale app frame.
             if (app->getRedraw()) {
-                if (app->flags & AppFlags::APP_FLAG_INTERLACED) {
-                    lilka::display.drawCanvasInterlaced(app->backCanvas, app->frame % 2);
-                } else {
-                    lilka::display.drawCanvas(app->backCanvas);
-                }
+                lilka::display.blitCanvas(app->backCanvas);
                 app->setRedraw(false);
+                anyBlitted = true;
             }
             /// UNLOCK APP CANVAS
             KMTX_UNLOCK(app->canvasMutex);
         }
         /// UNLOCK THREADS LIST
+
+        if (anyBlitted) {
+            lilka::display.present();
+        }
 
         KMTX_UNLOCK(ThreadManager::lock);
         vTaskDelayUntil(&lastFrameTick, pdMS_TO_TICKS(1000 / MAX_FPS));
