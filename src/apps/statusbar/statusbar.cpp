@@ -230,13 +230,13 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
 
     if (cpumonMode == 1) {
         // draw CPU percentage icon with dynamic bars
-        int16_t padding = 3;
+        int16_t padding = 4;
         int16_t barWidth = 24 - padding * 2;
         int16_t barHeight = 8;
         int16_t barWidthCPU1 = barWidth * cpu1 / 100;
         int16_t barWidthCPU2 = barWidth * cpu2 / 100;
-        canvas->fillRect(padding, padding + 1, barWidthCPU1, barHeight, colorCPU1);
-        canvas->fillRect(padding, padding * 2 + barHeight + 1, barWidthCPU2, barHeight, colorCPU2);
+        canvas->fillRect(padding, padding, barWidthCPU1, barHeight, colorCPU1);
+        canvas->fillRect(padding, padding + barHeight + 2, barWidthCPU2, barHeight, colorCPU2);
         canvas->draw16bitRGBBitmapWithTranColor(0, 0, cpumon_img, lilka::colors::Black, 24, 24);
         return 24;
     } else if (cpumonMode == 2) {
@@ -247,26 +247,26 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
         char cpu1_str[15];
         snprintf(cpu1_str, sizeof(cpu1_str), "%3d%%", cpu1);
         canvas->setTextColor(colorCPU1, lilka::colors::Black);
-        canvas->print("CPU1:");
+        canvas->print("CPU0:");
         canvas->print(cpu1_str);
 
         canvas->setCursor(1, 21);
         char cpu2_str[15];
         snprintf(cpu2_str, sizeof(cpu2_str), "%3d%%", cpu2);
         canvas->setTextColor(colorCPU2, lilka::colors::Black);
-        canvas->print("CPU2:");
+        canvas->print("CPU1:");
         canvas->print(cpu2_str);
 
         return canvas->getCursorX();
     } else {
         // draw CPU percentage icon with dynamic bars and text
-        int16_t padding = 2;
+        int16_t padding = 4;
         int16_t barWidth = 24 - padding * 2;
         int16_t barHeight = 8;
         int16_t barWidthCPU1 = barWidth * cpu1 / 100;
         int16_t barWidthCPU2 = barWidth * cpu2 / 100;
-        canvas->fillRect(padding, padding + 1, barWidthCPU1, barHeight, colorCPU1);
-        canvas->fillRect(padding, padding * 2 + barHeight + 1, barWidthCPU2, barHeight, colorCPU2);
+        canvas->fillRect(padding, padding, barWidthCPU1, barHeight, colorCPU1);
+        canvas->fillRect(padding, padding + barHeight + 2, barWidthCPU2, barHeight, colorCPU2);
         canvas->draw16bitRGBBitmapWithTranColor(0, 0, cpumon_img, lilka::colors::Black, 24, 24);
 
         // add text beside the icon
@@ -276,12 +276,14 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
         char cpu1_str[15];
         snprintf(cpu1_str, sizeof(cpu1_str), "%3d%%", cpu1);
         canvas->setTextColor(colorCPU1, lilka::colors::Black);
+        canvas->print("CPU0:");
         canvas->print(cpu1_str);
 
         canvas->setCursor(24, 21);
         char cpu2_str[15];
         snprintf(cpu2_str, sizeof(cpu2_str), "%3d%%", cpu2);
         canvas->setTextColor(colorCPU2, lilka::colors::Black);
+        canvas->print("CPU1:");
         canvas->print(cpu2_str);
 
         return canvas->getCursorX();
