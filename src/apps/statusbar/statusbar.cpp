@@ -230,7 +230,7 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
 
     if (cpumonMode == 1) {
         // draw CPU percentage icon with dynamic bars
-        int16_t padding = 2;
+        int16_t padding = 3;
         int16_t barWidth = 24 - padding * 2;
         int16_t barHeight = 8;
         int16_t barWidthCPU1 = barWidth * cpu1 / 100;
