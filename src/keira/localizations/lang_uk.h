@@ -103,7 +103,7 @@
 #define K_S_LAUNCHER_MEM               "Пам'ять"
 #define K_S_LAUNCHER_MEM_0             "Нема"
 #define K_S_LAUNCHER_MEM_1             "Іконка"
-#define K_S_LAUNCHER_MEM_2             "Текст"
+#define K_S_LAUNCHER_MEM_2             "Іконка + текст"
 #define K_S_LAUNCHER_NETWORK           K_S_LAUNCHER_WIFI
 #define K_S_LAUNCHER_NETWORK_0         "Нема"
 #define K_S_LAUNCHER_NETWORK_1         "Іконка"

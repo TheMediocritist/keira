@@ -1,0 +1,42 @@
+--- a/src/apps/usbdrive/usbdrive.cpp
++++ b/src/apps/usbdrive/usbdrive.cpp
+@@ -67,14 +67,22 @@
+ 
+     if (load_eject) {
+         if (!start) {
+-            // Host is ejecting the drive - mark as safely ejected
++            // Host is ejecting the drive. The USB device itself stays
++            // enumerated (Windows doesn't disconnect on eject, it just
++            // stops trusting the volume) - so tell TinyUSB to report "no
++            // medium present" for any further status queries. Without
++            // this, reads/writes just silently fail on a device that
++            // still claims to have media, which Windows reads as
++            // "corrupted disk" and offers to format.
+             sdCardReady = false;
+             driveEjected = true;
++            if (mscDevice) mscDevice->mediaPresent(false);
+             lilka::serial.log("USB MSC: Drive safely ejected by host");
+         } else {
+-            // Host is loading/mounting the drive
++            // Host is loading/mounting the drive again.
+             sdCardReady = true;
+             driveEjected = false;
++            if (mscDevice) mscDevice->mediaPresent(true);
+             lilka::serial.log("USB MSC: Drive mounted by host");
+         }
+     }
+@@ -82,10 +90,10 @@
+     return true;
+ }
+ 
+-// Called to check if device is ready
+-static bool onMSCReady() {
+-    return sdCardReady;
+-}
++// Note: USBMSC (arduino-esp32 cores/esp32/USBMSC.h) has no onReady()
++// callback - mediaPresent() above is the only lever for signaling media
++// state to the host. An earlier onMSCReady() stub referencing a
++// nonexistent hook has been removed.
+ 
+ // Check if drive was safely ejected
+ bool USBDriveApp::isDriveEjected() {

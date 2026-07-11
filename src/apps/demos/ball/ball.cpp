@@ -122,10 +122,12 @@ void BallApp::run() {
         }
 
         // No fillScreen: rely on persistent canvas to preserve the trail.
-        canvas->fillCircle(x, y, radius, lilka::colors::Black);
-        canvas->fillCircle(x, y, radius-2, lilka::colors::White);
-        canvas->fillCircle(x2, y2, radius, lilka::colors::Black);
-        canvas->fillCircle(x2, y2, radius-2, lilka::colors::White);
+        canvas->fillCircle(x, y, radius, lilka::colors::White);
+        canvas->fillCircle(x, y, radius-2, lilka::colors::Black);
+        canvas->fillCircle(x2, y2, radius, lilka::colors::White);
+        canvas->fillCircle(x2, y2, radius-2, lilka::colors::Black);
+
+        
 
         // prevRenderTime = millis();
         canvas->setCursor(16, 32);

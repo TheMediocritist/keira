@@ -1,11 +1,11 @@
 #include "disk.h"
 
 DiskApp::DiskApp() : App("Disk") {
-    // setFlags(AppFlags::APP_FLAG_FULLSCREEN); 
+    setFlags(AppFlags::APP_FLAG_FULLSCREEN); 
     // lilka::display.setAutoPresent(0);
     // lilka::display.setDirtyMode(lilka::DirtyMode::Tracked);
     setPersistentCanvas(true);
-    setFrameRate(30);
+    setFrameRate(20);
     lilka::display.setDirtyMode(lilka::DirtyMode::Tracked);
 
 }
@@ -15,8 +15,8 @@ void DiskApp::run() {
     float y = random(16, canvas->height() - 16);
     float prevX = x;
     float prevY = y;
-    float xDir = 0.4;
-    float yDir = 0.4;
+    float xDir = 10;
+    float yDir = 10;
     int16_t radius = 16;
     uint64_t prevRenderTime = 20;
     uint16_t frames = 0;
@@ -67,12 +67,16 @@ void DiskApp::run() {
         uint32_t dt = now - prevRenderTime;
         prevRenderTime = now;
         float fps = (dt > 0) ? (1000.0f / dt) : 0.0f;
-        canvas->fillRect(16,16,100,32, lilka::colors::White);
+        canvas->fillRect(16,16,160,32, lilka::colors::White);
         canvas->setTextColor(lilka::colors::Black);
         canvas->setCursor(16, 32);
         canvas->println("FPS: " + String(fps));
         canvas->setCursor(16, 48);
         canvas->println("Frames: " + String(frames));
+
+        // Test rounded rects.
+        canvas->drawRoundRect(100, 100, 100, 100, 10, lilka::colors::Black);
+        canvas->drawRoundRect(290, 100, 100, 100, 6, lilka::colors::Black);
         
         queueDraw();
         frames +=1;

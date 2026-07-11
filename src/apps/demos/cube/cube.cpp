@@ -1,6 +1,7 @@
 #include "cube.h"
 
 CubeApp::CubeApp() : App("Cube") {
+        setFrameRate(26);
 }
 
 typedef struct vec2 {

@@ -159,18 +159,22 @@ const char* urlTemplate = "https://api.open-meteo.com/v1/forecast"
 
 WeatherApp::WeatherApp() : App("Weather") {
     setktStackSize(8192);
+    setFrameRate(30);
 }
 
 void WeatherApp::run() {
     JsonDocument data(&spiRamAllocator);
     WiFiClientSecure client;
     HTTPClient http;
+    bool fetch_data = true;
+    uint16_t down_timer = 9000; // 5 minute refresh timer
+    uint32_t wait = 1;
 
     while (1) {
         Preferences prefs;
-        // Lviv geo coordinates
-        // float lat = 49.8397;
-        // float lon = 24.0297;
+        // Port Douglas geo coordinates
+        float lat = -16.48383;
+        float lon = 145.46725;
         settings_t settings = getSettings();
 
         canvas->fillScreen(lilka::colors::Black);
@@ -178,8 +182,24 @@ void WeatherApp::run() {
         canvas->setTextBound(32, 32, canvas->width() - 64, canvas->height() - 64);
         canvas->setTextColor(lilka::colors::White);
         canvas->setCursor(32, 32 + 15);
-        uint32_t wait = 60000;
-        if (settings.isConfigured) {
+        // uint32_t wait = 60000;
+
+        if (lilka::controller.getState().b.justPressed) {
+            return;
+        }
+
+        if (not settings.isConfigured){
+            canvas->println(K_S_WEATHER_LOCATION_NOT_SET);
+            canvas->println(K_S_WEATHER_SELECT_TO_SETUP);
+            canvas->println(K_S_WEATHER_B_TO_EXIT);
+            queueDraw();
+            if (lilka::controller.getState().select.justPressed) {
+                runSettings();
+            }
+        }
+
+        else if (fetch_data == true) {
+            fetch_data = false;
             canvas->println(K_S_WEATHER_LOADING_DATA);
             queueDraw();
             // Get weather data
@@ -259,19 +279,14 @@ void WeatherApp::run() {
         } else {
             canvas->println(K_S_WEATHER_LOCATION_NOT_SET);
             canvas->println(K_S_WEATHER_SELECT_TO_SETUP);
-            canvas->println(K_S_WEATHER_A_TO_EXIT);
+            canvas->println(K_S_WEATHER_B_TO_EXIT);
             queueDraw();
         }
-        uint64_t waitUntil = millis() + wait;
-        while (millis() < waitUntil) {
-            lilka::State state = lilka::controller.getState();
-            if (state.a.justPressed) {
-                return;
-            } else if (state.select.justPressed) {
-                runSettings();
-                break;
-            }
-            taskYIELD();
+
+        down_timer -= 1;
+        if (down_timer == 0) {
+            down_timer = 9000;
+            fetch_data = true;
         }
     }
 }

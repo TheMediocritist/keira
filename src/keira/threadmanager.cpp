@@ -44,6 +44,11 @@ void ThreadManager::threadsClean() {
         for (auto thread = threads.begin(); thread < threads.end();) {
             if ((*thread)->getState() == KTS_EXITING) {
                 auto curThread = *thread;
+                // Debug issue
+                Serial.printf("Deleting %s %p\n",
+                curThread->getName(),
+                curThread);
+                //
                 thread = threads.erase(thread);
                 delete curThread;
             } else thread++;

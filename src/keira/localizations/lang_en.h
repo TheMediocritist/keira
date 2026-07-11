@@ -104,7 +104,7 @@
 #define K_S_LAUNCHER_MEM               "Memory"
 #define K_S_LAUNCHER_MEM_0             "None"
 #define K_S_LAUNCHER_MEM_1             "Icon"
-#define K_S_LAUNCHER_MEM_2             "Text"
+#define K_S_LAUNCHER_MEM_2             "Icon + Text"
 #define K_S_LAUNCHER_NETWORK           K_S_LAUNCHER_WIFI
 #define K_S_LAUNCHER_NETWORK_0         "None"
 #define K_S_LAUNCHER_NETWORK_1         "Icon"
@@ -369,7 +369,7 @@
 
 #define K_S_WEATHER_LOCATION_NOT_SET              "Location isn't set"
 #define K_S_WEATHER_SELECT_TO_SETUP               "[SELECT] - setup"
-#define K_S_WEATHER_A_TO_EXIT                     "[A] - exit" // LOL WHY
+#define K_S_WEATHER_B_TO_EXIT                     "[B] - exit" // LOL WHY
 #define K_S_WEATHER_TEMP_FMT                      "%.1f °C"
 #define K_S_WEATHER_WIND_SPEED_FMT                "%.1f km/h"
 

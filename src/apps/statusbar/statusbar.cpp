@@ -12,6 +12,7 @@
 #include "apps/icons/wifi_2.h"
 #include "apps/icons/wifi_3.h"
 #include "apps/icons/mem.h"
+#include "apps/icons/cpumon.h"
 #include "keira/servicemanager.h"
 // Services:
 #include "services/clock/clock.h"
@@ -30,9 +31,13 @@ void StatusBarApp::initSystemWidgets() {
     if (clockMode > 0) {
         systemWidgets.push_back({[this](lilka::Canvas* canvas) { return drawClock(canvas); }, lilka::ALIGN_START, 100});
     }
+    if (cpumonMode > 0) {
+        systemWidgets.push_back({[this](lilka::Canvas* canvas) { return drawCpumon(canvas); }, lilka::ALIGN_END, 150});
+    }
     if (memMode > 0) {
-        uint8_t memAlign = memMode == 1 ? lilka::ALIGN_END : lilka::ALIGN_START;
-        systemWidgets.push_back({[this](lilka::Canvas* canvas) { return drawMem(canvas); }, memAlign, 150});
+        // uint8_t memAlign = memMode == 1 ? lilka::ALIGN_END : lilka::ALIGN_START;
+        // systemWidgets.push_back({[this](lilka::Canvas* canvas) { return drawMem(canvas); }, memAlign, 150});
+        systemWidgets.push_back({[this](lilka::Canvas* canvas) { return drawMem(canvas); }, lilka::ALIGN_END, 150});
     }
     if (networkMode > 0) {
         systemWidgets.push_back({[this](lilka::Canvas* canvas) { return drawNetwork(canvas); }, lilka::ALIGN_END, 24});
@@ -58,8 +63,8 @@ bool StatusBarApp::removeWidget(uint8_t id) {
     return false;
 }
 
-const uint16_t leftMargin = 24;
-const uint16_t rightMargin = 24;
+const uint16_t leftMargin = 4;
+const uint16_t rightMargin = 4;
 const uint16_t* wifiIcons[] = {wifi_0_img, wifi_1_img, wifi_2_img, wifi_3_img};
 
 void StatusBarApp::run() {
@@ -159,9 +164,12 @@ int StatusBarApp::drawMem(lilka::Canvas* canvas) {
 
     auto freeRAM = ESP.getFreeHeap();
     auto freePSRAM = ESP.getFreePsram();
+    auto totalRAM = ESP.getHeapSize();
+    auto totalPSRAM = ESP.getPsramSize();
+
     if (memMode == 1) {
-        auto totalRAM = ESP.getHeapSize();
-        auto totalPSRAM = ESP.getPsramSize();
+        // auto totalRAM = ESP.getHeapSize();
+        // auto totalPSRAM = ESP.getPsramSize();
 
         int16_t padding = 2;
         int16_t barWidth = 24 - padding * 2;
@@ -175,16 +183,107 @@ int StatusBarApp::drawMem(lilka::Canvas* canvas) {
         canvas->draw16bitRGBBitmapWithTranColor(0, 0, mem_img, lilka::colors::Black, 24, 24);
         return 24;
     } else {
-        canvas->setCursor(0, 17);
+        
+        int16_t padding = 2;
+        int16_t barWidth = 24 - padding * 2;
+        int16_t barHeight = 8;
+        int16_t barWidthRAM = barWidth * (totalRAM - freeRAM) / totalRAM;
+        barWidthRAM = (barWidthRAM > 1) ? barWidthRAM : 1;
+        int16_t barWidthPSRAM = barWidth * (totalPSRAM - freePSRAM) / totalPSRAM;
+        barWidthPSRAM = (barWidthPSRAM > 1) ? barWidthPSRAM : 1;
+        canvas->fillRect(padding, padding + 1, barWidthRAM, barHeight, colorRAM);
+        canvas->fillRect(padding, padding * 2 + barHeight + 1, barWidthPSRAM, barHeight, colorPSRAM);
+        canvas->draw16bitRGBBitmapWithTranColor(0, 0, mem_img, lilka::colors::Black, 24, 24);
 
+        canvas->setFont(FONT_5x8);
+
+        canvas->setCursor(24, 9);
         char ram_str[15];
+        char ramtot_str[15];
         formatSize(freeRAM, ram_str, sizeof(ram_str));
+        formatSize(totalRAM, ramtot_str, sizeof(ram_str));
         canvas->setTextColor(colorRAM, lilka::colors::Black);
         canvas->print(ram_str);
+        canvas->print(":");
+        canvas->print(ramtot_str);
+
+        canvas->setCursor(24, 21);
         char psram_str[15];
+        char pstot_str[15];
         formatSize(freePSRAM, psram_str, sizeof(psram_str));
+        formatSize(totalPSRAM, pstot_str, sizeof(psram_str));
         canvas->setTextColor(colorPSRAM, lilka::colors::Black);
         canvas->print(psram_str);
+        canvas->print(":");
+        canvas->print(pstot_str);
+
+        return canvas->getCursorX();
+    }
+}
+
+int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
+    auto colorCPU1 = lilka::colors::White;
+    auto colorCPU2 = lilka::colors::White;
+
+    auto cpu1 = lilka::cpumon.getLoad(0);
+    auto cpu2 = lilka::cpumon.getLoad(1);
+
+    if (cpumonMode == 1) {
+        // draw CPU percentage icon with dynamic bars
+        int16_t padding = 2;
+        int16_t barWidth = 24 - padding * 2;
+        int16_t barHeight = 8;
+        int16_t barWidthCPU1 = barWidth * cpu1 / 100;
+        int16_t barWidthCPU2 = barWidth * cpu2 / 100;
+        canvas->fillRect(padding, padding + 1, barWidthCPU1, barHeight, colorCPU1);
+        canvas->fillRect(padding, padding * 2 + barHeight + 1, barWidthCPU2, barHeight, colorCPU2);
+        canvas->draw16bitRGBBitmapWithTranColor(0, 0, cpumon_img, lilka::colors::Black, 24, 24);
+        return 24;
+    } else if (cpumonMode == 2) {
+        // draw text only
+        canvas->setFont(FONT_5x8);
+
+        canvas->setCursor(1, 9);
+        char cpu1_str[15];
+        snprintf(cpu1_str, sizeof(cpu1_str), "%3d%%", cpu1);
+        canvas->setTextColor(colorCPU1, lilka::colors::Black);
+        canvas->print("CPU1:");
+        canvas->print(cpu1_str);
+
+        canvas->setCursor(1, 21);
+        char cpu2_str[15];
+        snprintf(cpu2_str, sizeof(cpu2_str), "%3d%%", cpu2);
+        canvas->setTextColor(colorCPU2, lilka::colors::Black);
+        canvas->print("CPU2:");
+        canvas->print(cpu2_str);
+
+        return canvas->getCursorX();
+    } else {
+        // draw CPU percentage icon with dynamic bars and text
+        int16_t padding = 2;
+        int16_t barWidth = 24 - padding * 2;
+        int16_t barHeight = 8;
+        int16_t barWidthCPU1 = barWidth * cpu1 / 100;
+        int16_t barWidthCPU2 = barWidth * cpu2 / 100;
+        canvas->fillRect(padding, padding + 1, barWidthCPU1, barHeight, colorCPU1);
+        canvas->fillRect(padding, padding * 2 + barHeight + 1, barWidthCPU2, barHeight, colorCPU2);
+        canvas->draw16bitRGBBitmapWithTranColor(0, 0, cpumon_img, lilka::colors::Black, 24, 24);
+
+        // add text beside the icon
+        canvas->setFont(FONT_5x8);
+
+        canvas->setCursor(24, 9);
+        char cpu1_str[15];
+        snprintf(cpu1_str, sizeof(cpu1_str), "%3d%%", cpu1);
+        canvas->setTextColor(colorCPU1, lilka::colors::Black);
+        canvas->print(cpu1_str);
+
+        canvas->setCursor(24, 21);
+        char cpu2_str[15];
+        snprintf(cpu2_str, sizeof(cpu2_str), "%3d%%", cpu2);
+        canvas->setTextColor(colorCPU2, lilka::colors::Black);
+        canvas->print(cpu2_str);
+
         return canvas->getCursorX();
     }
 }
@@ -274,6 +373,7 @@ void StatusBarApp::loadSettings() {
     prefs.begin(STATUSBAR_KEIRA_NAMESPACE, true);
     clockMode = prefs.getInt("clock", 1);
     memMode = prefs.getInt("mem", 1);
+    cpumonMode = prefs.getInt("cpumon", 2);
     networkMode = prefs.getInt("network", 1);
     batteryMode = prefs.getInt("battery", 1);
     prefs.end();
@@ -298,6 +398,9 @@ uint8_t StatusBarApp::getClockMode() {
 uint8_t StatusBarApp::getMemMode() {
     return memMode;
 }
+uint8_t StatusBarApp::getCpumonMode() {
+    return cpumonMode;
+}
 uint8_t StatusBarApp::getNetworkMode() {
     return networkMode;
 }
@@ -310,6 +413,9 @@ void StatusBarApp::setClockMode(uint8_t mode) {
 }
 void StatusBarApp::setMemMode(uint8_t mode) {
     setMode("mem", memMode, mode, 2);
+}
+void StatusBarApp::setCpumonMode(uint8_t mode) {
+    setMode("mem", cpumonMode, mode, 3); 
 }
 void StatusBarApp::setNetworkMode(uint8_t mode) {
     setMode("network", networkMode, mode, 1);

@@ -19,6 +19,7 @@ private:
 
     uint8_t clockMode;
     uint8_t memMode;
+    uint8_t cpumonMode;
     uint8_t networkMode;
     uint8_t batteryMode;
 
@@ -32,10 +33,12 @@ public:
 
     uint8_t getClockMode();
     uint8_t getMemMode();
+    uint8_t getCpumonMode();
     uint8_t getNetworkMode();
     uint8_t getBatteryMode();
     void setClockMode(uint8_t mode);
     void setMemMode(uint8_t mode);
+    void setCpumonMode(uint8_t mode);
     void setNetworkMode(uint8_t mode);
     void setBatteryMode(uint8_t mode);
 
@@ -51,6 +54,7 @@ private:
 
     int drawClock(lilka::Canvas* canvas);
     int drawMem(lilka::Canvas* canvas);
+    int drawCpumon(lilka::Canvas* canvas);
     int drawNetwork(lilka::Canvas* canvas);
     int drawBattery(lilka::Canvas* canvas);
 

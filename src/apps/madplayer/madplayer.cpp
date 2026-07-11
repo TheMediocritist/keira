@@ -143,7 +143,7 @@ void MadPlayerApp::run() {
 }
 
 void MadPlayerApp::mainWindow() {
-    canvas->fillScreen(lilka::colors::Black);
+    canvas->fillScreen(lilka::colors::White);
 
     lilka::AudioPlayer* player = &lilka::audioPlayer;
     bool shouldDrawAnalyzer = !player->isPaused() && !player->isFinished();
@@ -170,7 +170,7 @@ void MadPlayerApp::mainWindow() {
             int y = yCenter + static_cast<int>(amplitude * height / 2);
             if (i > 0) {
                 int16_t hue = (time / HUE_SPEED_DIV + i / HUE_SCALE) % 360;
-                canvas->drawLine(prevX, prevY, x, y, lilka::display.color565hsv(hue, 100, 100));
+                canvas->drawLine(prevX, prevY, x, y, lilka::colors::Black);
             }
             prevX = x;
             prevY = y;
@@ -182,16 +182,16 @@ void MadPlayerApp::mainWindow() {
 
     canvas->setFont(FONT_9x15);
     canvas->setTextBound(32, 32, canvas->width() - 64, canvas->height() - 32);
-    canvas->setTextColor(lilka::colors::White);
+    canvas->setTextColor(lilka::colors::Black);
     canvas->setCursor(32, 32 + 15);
     canvas->println("MadPlayer");
     canvas->println("------------------------");
-    canvas->println("A - Pause / Resume");
+    canvas->println("A   - Pause / Resume");
     canvas->setFont(FONT_9x15_SYMBOLS);
-    canvas->print("↑ / ↓");
+    canvas->print("↑/↓");
     canvas->setFont(FONT_9x15);
     canvas->println(" - Volume");
-    canvas->println("B - Exit");
+    canvas->println("B   - Exit");
     canvas->println("------------------------");
     canvas->println("Volume: " + String(currentGain));
     if (currentFinished) canvas->println("Track Finished");
@@ -213,7 +213,7 @@ void MadPlayerApp::mainWindow() {
         int16_t yShift = sinf(time + x / 25.0f) * 4 + yOffset;
         for (int16_t y = 0; y < titleCanvas.height(); y++) {
             if (titleCanvasFB[y * titleStride + (x >> 3)] & (0x80 >> (x & 7))) {
-                canvas->drawPixel(x, y + yShift, lilka::colors::White);
+                canvas->drawPixel(x, y + yShift, lilka::colors::Black);
             }
         }
     }

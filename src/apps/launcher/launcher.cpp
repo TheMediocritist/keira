@@ -51,8 +51,11 @@
 #include "apps/icons/memory.h"
 #include "apps/icons/dev.h"
 #include "apps/icons/settings.h"
+#include "apps/icons/services.h"
 #include "apps/icons/info.h"
 #include "apps/icons/app_group.h"
+#include "apps/icons/lua_live.h"
+#include "apps/icons/repl.h"
 
 // Libs
 #include <WiFi.h> // for setWiFiTxPower
@@ -134,11 +137,151 @@ void LauncherApp::run() {
             ITEM::SUBMENU(
                 K_S_LAUNCHER_DEV_MENU,
                 {
-                    ITEM::APP(K_S_LAUNCHER_LIVE_LUA, [this]() { this->runApp<LuaLiveRunnerApp>(); }),
-                    ITEM::APP(K_S_LAUNCHER_LUA_REPL, [this]() { this->runApp<LuaReplApp>(); }),
+                    ITEM::APP(
+                        K_S_LAUNCHER_LIVE_LUA, [this]() { this->runApp<LuaLiveRunnerApp>(); }, &lua_live_img, lilka::colors::White
+                    ),
+                    ITEM::APP(
+                        K_S_LAUNCHER_LUA_REPL, [this]() { this->runApp<LuaReplApp>(); }, &repl_img, lilka::colors::White
+                    ),
                 },
                 &dev_img,
                 lilka::colors::Jasmine
+            ),
+            ITEM::SUBMENU(
+                K_S_LAUNCHER_SERVICES,
+                {
+                    ITEM::SUBMENU(
+                        K_S_LAUNCHER_WEB,
+                        {
+                            ITEM::MENU(
+                                K_S_STATUS,
+                                [this]() {
+                                    WebService* webService = static_cast<WebService*>(ksystem.services["web"]);
+                                    webService->setEnabled(!webService->getEnabled());
+                                },
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    WebService* webService = static_cast<WebService*>(ksystem.services["web"]);
+                                    menuItem->postfix = webService->getEnabled() ? K_S_ON : K_S_OFF;
+                                }
+                            ),
+                        }
+                    ),
+                    ITEM::SUBMENU(
+                        K_S_LAUNCHER_TELNET,
+                        {
+                            ITEM::MENU(
+                                K_S_STATUS,
+                                [this]() {
+                                    TelnetService* telnetService =
+                                        static_cast<TelnetService*>(ksystem.services["telnet"]);
+                                    telnetService->setEnabled(!telnetService->getEnabled());
+                                },
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    TelnetService* telnetService =
+                                        static_cast<TelnetService*>(ksystem.services["telnet"]);
+                                    menuItem->postfix = telnetService->getEnabled() ? K_S_ON : K_S_OFF;
+                                }
+                            ),
+                        }
+                    ),
+                    ITEM::SUBMENU(
+                        K_S_LAUNCHER_FTP,
+                        {
+                            ITEM::MENU(
+                                K_S_STATUS,
+                                [this]() {
+                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                                    ftpService->setEnabled(!ftpService->getEnabled());
+                                },
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                                    menuItem->postfix = ftpService->getEnabled() ? K_S_ON : K_S_OFF;
+                                }
+                            ),
+                            ITEM::MENU(
+                                K_S_LAUNCHER_FTP_USER,
+                                nullptr,
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                                    menuItem->postfix = ftpService->getUser();
+                                }
+                            ),
+                            ITEM::MENU(
+                                K_S_LAUNCHER_FTP_PASSWORD,
+                                [this]() {
+                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                                    ftpService->createPassword();
+                                },
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                                    menuItem->postfix = ftpService->getPassword();
+                                }
+                            ),
+                            ITEM::MENU(
+                                K_S_LAUNCHER_FTP_IP,
+                                nullptr,
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    NetworkService* networkService =
+                                        static_cast<NetworkService*>(ksystem.services["network"]);
+                                    menuItem->postfix = networkService->getipAddr();
+                                }
+                            ),
+                        }
+                    ),
+                    ITEM::SUBMENU(
+                        K_S_LAUNCHER_MDNS,
+                        {
+                            ITEM::MENU(
+                                K_S_STATUS,
+                                [this]() {
+                                    MDNSService* mdnsService =
+                                        static_cast<MDNSService*>(ksystem.services["mdns"]);
+                                    mdnsService->setEnabled(!mdnsService->getEnabled());
+                                },
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    MDNSService* mdnsService =
+                                        static_cast<MDNSService*>(ksystem.services["mdns"]);
+                                    menuItem->postfix = mdnsService->getEnabled() ? K_S_ON : K_S_OFF;
+                                }
+                            ),
+                            ITEM::MENU(
+                                K_S_LAUNCHER_MDNS_HOSTNAME,
+                                [this]() { this->setMDNSHostname(); },
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    MDNSService* mdnsService =
+                                        static_cast<MDNSService*>(ksystem.services["mdns"]);
+                                    menuItem->postfix = mdnsService->getFullHostname();
+                                }
+                            ),
+                        }
+                    ),
+                },
+                &services_img,
+                lilka::colors::White
             ),
             ITEM::SUBMENU(
                 K_S_SETTINGS,
@@ -171,140 +314,6 @@ void LauncherApp::run() {
                         }
                     ),
                     ITEM::MENU(K_S_LAUNCHER_SOUND, [this]() { this->runApp<SoundConfigApp>(); }),
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_SERVICES,
-                        {
-                            ITEM::SUBMENU(
-                                K_S_LAUNCHER_WEB,
-                                {
-                                    ITEM::MENU(
-                                        K_S_STATUS,
-                                        [this]() {
-                                            WebService* webService = static_cast<WebService*>(ksystem.services["web"]);
-                                            webService->setEnabled(!webService->getEnabled());
-                                        },
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            WebService* webService = static_cast<WebService*>(ksystem.services["web"]);
-                                            menuItem->postfix = webService->getEnabled() ? K_S_ON : K_S_OFF;
-                                        }
-                                    ),
-                                }
-                            ),
-                            ITEM::SUBMENU(
-                                K_S_LAUNCHER_TELNET,
-                                {
-                                    ITEM::MENU(
-                                        K_S_STATUS,
-                                        [this]() {
-                                            TelnetService* telnetService =
-                                                static_cast<TelnetService*>(ksystem.services["telnet"]);
-                                            telnetService->setEnabled(!telnetService->getEnabled());
-                                        },
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            TelnetService* telnetService =
-                                                static_cast<TelnetService*>(ksystem.services["telnet"]);
-                                            menuItem->postfix = telnetService->getEnabled() ? K_S_ON : K_S_OFF;
-                                        }
-                                    ),
-                                }
-                            ),
-                            ITEM::SUBMENU(
-                                K_S_LAUNCHER_FTP,
-                                {
-                                    ITEM::MENU(
-                                        K_S_STATUS,
-                                        [this]() {
-                                            FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                            ftpService->setEnabled(!ftpService->getEnabled());
-                                        },
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                            menuItem->postfix = ftpService->getEnabled() ? K_S_ON : K_S_OFF;
-                                        }
-                                    ),
-                                    ITEM::MENU(
-                                        K_S_LAUNCHER_FTP_USER,
-                                        nullptr,
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                            menuItem->postfix = ftpService->getUser();
-                                        }
-                                    ),
-                                    ITEM::MENU(
-                                        K_S_LAUNCHER_FTP_PASSWORD,
-                                        [this]() {
-                                            FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                            ftpService->createPassword();
-                                        },
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                            menuItem->postfix = ftpService->getPassword();
-                                        }
-                                    ),
-                                    ITEM::MENU(
-                                        K_S_LAUNCHER_FTP_IP,
-                                        nullptr,
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            NetworkService* networkService =
-                                                static_cast<NetworkService*>(ksystem.services["network"]);
-                                            menuItem->postfix = networkService->getipAddr();
-                                        }
-                                    ),
-                                }
-                            ),
-                            ITEM::SUBMENU(
-                                K_S_LAUNCHER_MDNS,
-                                {
-                                    ITEM::MENU(
-                                        K_S_STATUS,
-                                        [this]() {
-                                            MDNSService* mdnsService =
-                                                static_cast<MDNSService*>(ksystem.services["mdns"]);
-                                            mdnsService->setEnabled(!mdnsService->getEnabled());
-                                        },
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            MDNSService* mdnsService =
-                                                static_cast<MDNSService*>(ksystem.services["mdns"]);
-                                            menuItem->postfix = mdnsService->getEnabled() ? K_S_ON : K_S_OFF;
-                                        }
-                                    ),
-                                    ITEM::MENU(
-                                        K_S_LAUNCHER_MDNS_HOSTNAME,
-                                        [this]() { this->setMDNSHostname(); },
-                                        nullptr,
-                                        lilka::colors::White,
-                                        [this](void* item) {
-                                            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                            MDNSService* mdnsService =
-                                                static_cast<MDNSService*>(ksystem.services["mdns"]);
-                                            menuItem->postfix = mdnsService->getFullHostname();
-                                        }
-                                    ),
-                                }
-                            ),
-                        }
-                    ),
                     ITEM::SUBMENU(
                         K_S_LAUNCHER_STATUSBAR,
                         {
@@ -360,6 +369,33 @@ void LauncherApp::run() {
                                 }
                             ),
                             ITEM::MENU(
+                                "CPU Monitor",
+                                [this]() {
+                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
+                                    statusBar->setCpumonMode((statusBar->getCpumonMode() + 1));
+                                },
+                                nullptr,
+                                lilka::colors::White,
+                                [this](void* item) {
+                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
+                                    switch (statusBar->getCpumonMode()) {
+                                        case 0:
+                                            menuItem->postfix = K_S_LAUNCHER_MEM_0;
+                                            break;
+                                        case 1:
+                                            menuItem->postfix = K_S_LAUNCHER_MEM_1;
+                                            break;
+                                        case 2:
+                                            menuItem->postfix = K_S_LAUNCHER_BATTERY_3;
+                                            break;
+                                        default:
+                                            menuItem->postfix = K_S_LAUNCHER_MEM_2;
+                                            break;
+                                    }
+                                }
+                            ),
+                            ITEM::MENU(
                                 K_S_LAUNCHER_NETWORK,
                                 [this]() {
                                     auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
@@ -407,6 +443,20 @@ void LauncherApp::run() {
                                     }
                                 }
                             ),
+                        }
+                    ),
+                    ITEM::SUBMENU(
+                        "Location",
+                        {
+                            ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
+                            ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
+                        }
+                    ),
+                    ITEM::SUBMENU(
+                        "Time & Date",
+                        {
+                            ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
+                            ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
                         }
                     ),
                     ITEM::SUBMENU(
