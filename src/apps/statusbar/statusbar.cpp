@@ -81,7 +81,7 @@ void StatusBarApp::run() {
 
         // Draw everything
         queueDraw();
-        vTaskDelay(1000 / portTICK_PERIOD_MS);
+        vTaskDelay(100 / portTICK_PERIOD_MS); // Was 1000 - one refresh per second - reduced to 10 per second to test
     }
 }
 
@@ -268,6 +268,7 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
         canvas->fillRect(padding, padding, barWidthCPU1, barHeight, colorCPU1);
         canvas->fillRect(padding, padding + barHeight + 2, barWidthCPU2, barHeight, colorCPU2);
         canvas->draw16bitRGBBitmapWithTranColor(0, 0, cpumon_img, lilka::colors::Black, 24, 24);
+
 
         // add text beside the icon
         canvas->setFont(FONT_5x8);

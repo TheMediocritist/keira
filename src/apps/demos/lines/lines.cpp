@@ -3,7 +3,7 @@
 #include "lines.h"
 
 DemoLines::DemoLines() : App("Лінії") {
-    setFlags(AppFlags::APP_FLAG_FULLSCREEN); 
+    // setFlags(AppFlags::APP_FLAG_FULLSCREEN); 
 }
 
 void DemoLines::run() {
