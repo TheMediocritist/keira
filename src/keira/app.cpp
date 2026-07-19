@@ -144,14 +144,16 @@ void App::initCanvas() {
 
     // Default canvas sizes
     uint16_t w = lilka::display.width();
-    uint16_t h = lilka::display.height() - KEIRA_STATUSBAR_HEIGHT;
+    uint16_t h = 240 - KEIRA_STATUSBAR_HEIGHT;
+    // uint16_t h = lilka::display.height() - KEIRA_STATUSBAR_HEIGHT;
 
     // Determine canvas dimensions based on flags
     if (flags & APP_FLAG_FULLSCREEN) {
         x = 0;
         y = 0;
         w = lilka::display.width();
-        h = lilka::display.height();
+        h = 240;
+        // h = lilka::display.height();
     }
 
     if (flags & APP_FLAG_STATUSBAR) {

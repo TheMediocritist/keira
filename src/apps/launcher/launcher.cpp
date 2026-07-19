@@ -40,6 +40,7 @@
 #include "apps/madplayer/madplayer.h"
 #include "apps/lilcatalog/lilcatalog.h"
 #include "apps/liltracker/liltracker.h"
+#include "apps/lilloops/lilloops.h"
 #include "apps/fmanager/fmanager.h"
 #include "apps/pastebin/pastebinApp.h"
 #include "apps/usbdrive/usbdrive.h"
@@ -55,6 +56,13 @@
 #include "apps/icons/info.h"
 #include "apps/icons/app_group.h"
 #include "apps/icons/lua_live.h"
+#include "apps/icons/lilloops.h"
+#include "apps/icons/lilcat.h"
+#include "apps/icons/letris.h"
+#include "apps/icons/clock.h"
+#include "apps/icons/weather.h"
+#include "apps/icons/liltracker.h"
+#include "apps/icons/tama.h"
 #include "apps/icons/repl.h"
 
 // Libs
@@ -109,11 +117,12 @@ void LauncherApp::run() {
             &app_group_img,
             lilka::colors::White
         ),
-        ITEM::APP(K_S_LAUNCHER_LILCATALOG, [this]() { this->runApp<LilCatalogApp>(); }),
-        ITEM::APP(K_S_LAUNCHER_LILTRACKER, [this]() { this->runApp<LilTrackerApp>(); }),
-        ITEM::APP(K_S_LAUNCHER_LETRIS, [this]() { this->runApp<LetrisApp>(); }),
-        ITEM::APP(K_S_LAUNCHER_TAMAGOTCHI, [this]() { this->runApp<TamagotchiApp>(); }),
-        ITEM::APP(K_S_LAUNCHER_WEATHER, [this]() { this->runApp<WeatherApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_LILLOOPS, [this]() { this->runApp<LilLoopsApp>(); }, &lilloops_img, lilka::colors::White),
+        ITEM::APP(K_S_LAUNCHER_LILCATALOG, [this]() { this->runApp<LilCatalogApp>(); }, &lilcat_img, lilka::colors::White),
+        ITEM::APP(K_S_LAUNCHER_LILTRACKER, [this]() { this->runApp<LilTrackerApp>(); }, &liltracker_img, lilka::colors::White),
+        ITEM::APP(K_S_LAUNCHER_LETRIS, [this]() { this->runApp<LetrisApp>(); }, &letris_img, lilka::colors::White),
+        ITEM::APP(K_S_LAUNCHER_TAMAGOTCHI, [this]() { this->runApp<TamagotchiApp>(); }, &tama_img, lilka::colors::White),
+        ITEM::APP(K_S_LAUNCHER_WEATHER, [this]() { this->runApp<WeatherApp>(); }, &weather_img, lilka::colors::White),
         ITEM::APP(K_S_LAUNCHER_PASTEBIN, [this]() { this->runApp<pastebinApp>(); }),
         ITEM::APP(K_S_LAUNCHER_GPIO_MANAGER, [this]() { this->runApp<GPIOManagerApp>(); }),
     };
@@ -137,11 +146,11 @@ void LauncherApp::run() {
             ITEM::SUBMENU(
                 K_S_LAUNCHER_DEV_MENU,
                 {
-                    ITEM::APP(
-                        K_S_LAUNCHER_LIVE_LUA, [this]() { this->runApp<LuaLiveRunnerApp>(); }, &lua_live_img, lilka::colors::White
+                    ITEM::APP(K_S_LAUNCHER_LIVE_LUA, [this]() { this->runApp<LuaLiveRunnerApp>(); }, 
+                        &lua_live_img, lilka::colors::White
                     ),
-                    ITEM::APP(
-                        K_S_LAUNCHER_LUA_REPL, [this]() { this->runApp<LuaReplApp>(); }, &repl_img, lilka::colors::White
+                    ITEM::APP(K_S_LAUNCHER_LUA_REPL, [this]() { this->runApp<LuaReplApp>(); }, 
+                        &repl_img, lilka::colors::White
                     ),
                 },
                 &dev_img,
@@ -209,7 +218,7 @@ void LauncherApp::run() {
                             ),
                             ITEM::MENU(
                                 K_S_LAUNCHER_FTP_USER,
-                                nullptr,
+                                nullptr, 
                                 nullptr,
                                 lilka::colors::White,
                                 [this](void* item) {
@@ -323,7 +332,7 @@ void LauncherApp::run() {
                                     auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
                                     statusBar->setClockMode((statusBar->getClockMode() + 1));
                                 },
-                                nullptr,
+                                &clock_img, 
                                 lilka::colors::White,
                                 [this](void* item) {
                                     lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
@@ -826,7 +835,7 @@ void LauncherApp::showEasterEgg() {
 
         qrCanvas->fillScreen(lilka::colors::White);
         qrCanvas->setTextColor(lilka::colors::Black);
-        qrCanvas->setFont(FONT_9x15);
+        qrCanvas->setFont(FONT_5x7);
         qrCanvas->setTextBound(0, 0, qrCanvas->width(), qrCanvas->height());
         qrCanvas->setCursor(qrCanvas->width() / 2 - 40, 20);
         qrCanvas->print(K_S_LAUNCHER_EASTER_EGG);

@@ -4,7 +4,7 @@
 #include <lilka/display.h>
 
 // TODO: to be moved to statusbar
-#define KEIRA_STATUSBAR_HEIGHT 24
+#define KEIRA_STATUSBAR_HEIGHT 32
 #include "keira/thread.h"
 #include "keira/bits/app.h"
 

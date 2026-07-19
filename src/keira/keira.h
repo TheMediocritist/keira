@@ -24,6 +24,7 @@
 // APPS:  /////////////////////////////////////////////////////////////////////////////////////////////
 #include "keira/appmanager.h"
 #include "apps/madplayer/madplayer.h"
+#include "apps/lilloops/lilloops.h"
 #include "apps/liltracker/liltracker.h"
 #include "apps/lua/luarunner.h"
 #include "apps/mjs/mjsrunner.h"
@@ -37,6 +38,7 @@
 #define K_FT_JS_SCRIPT_HANDLER(X)  ksystem.apps.spawn(new MJSApp(X))
 #define K_FT_SOUND_HANDLER(X)      ksystem.apps.spawn(new MadPlayerApp(X))
 #define K_FT_LT_HANDLER(X)         ksystem.apps.spawn(new LilTrackerApp(X))
+#define K_FT_LLP_HANDLER(X)        ksystem.apps.spawn(new LilLoopsApp(X))
 #define K_FT_SO_HANDLER(X)         ksystem.apps.spawn(new DynApp(X))
 #define K_FT_BIN_HANDLER(X)        ksystem.apps.spawn(new MultiBootApp(X))
 

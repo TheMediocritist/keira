@@ -72,6 +72,7 @@
 #define K_S_LAUNCHER_CALLBACK_TEST     "CallbackTest"
 #define K_S_LAUNCHER_LILCATALOG        "LilCatalogue"
 #define K_S_LAUNCHER_LILTRACKER        "LilTracker"
+#define K_S_LAUNCHER_LILLOOPS          "LilLoops"
 #define K_S_LAUNCHER_LETRIS            "Letris"
 #define K_S_LAUNCHER_TAMAGOTCHI        "Tamagotchi"
 #define K_S_LAUNCHER_WEATHER           "Weather"

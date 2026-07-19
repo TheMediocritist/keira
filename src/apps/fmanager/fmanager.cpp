@@ -322,6 +322,10 @@ FMEntry FileManagerApp::pathToEntry(const String& path) {
         newEntry.type = FT_SO;
         newEntry.icon = FT_SO_ICON;
         newEntry.color = FT_SO_COLOR;
+    } else if (lowerCasedPath.endsWith(".llp")) {
+        newEntry.type = FT_LLP;
+        newEntry.icon = FT_LLP_ICON;
+        newEntry.color = FT_LLP_COLOR;
     } else {
         newEntry.type = FT_OTHER;
         newEntry.icon = FT_OTHER_ICON;
@@ -362,6 +366,9 @@ void FileManagerApp::openCurrentEntry() {
             break;
         case FT_LT:
             K_FT_LT_HANDLER(path);
+            break;
+        case FT_LLP:
+            K_FT_LLP_HANDLER(path);
             break;
         case FT_SO:
             K_FT_SO_HANDLER(path);
@@ -496,6 +503,16 @@ void FileManagerApp::onFileOpenWithLilTracker() {
     FM_MENU_HANDLE_EXIT(fileOpenWithMenu);
 
     K_FT_LT_HANDLER(lilka::fileutils.joinPath(currentEntry.path, currentEntry.name));
+
+    FM_DBG LXP;
+}
+
+void FileManagerApp::onFileOpenWithLilLoops() {
+    FM_DBG LEP;
+
+    FM_MENU_HANDLE_EXIT(fileOpenWithMenu);
+
+    K_FT_LLP_HANDLER(lilka::fileutils.joinPath(currentEntry.path, currentEntry.name));
 
     FM_DBG LXP;
 }
