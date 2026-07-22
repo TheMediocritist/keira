@@ -61,6 +61,7 @@ I2SSink::~I2SSink() {
 }
 
 void I2SSink::start() {
+    lilka::Audio::setAmpEnabled(true);
 }
 
 size_t I2SSink::write(const int16_t* data, size_t size) {
@@ -70,4 +71,5 @@ size_t I2SSink::write(const int16_t* data, size_t size) {
 }
 
 void I2SSink::stop() {
+    lilka::Audio::setAmpEnabled(false);
 }

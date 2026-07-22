@@ -64,6 +64,12 @@
 #include "apps/icons/liltracker.h"
 #include "apps/icons/tama.h"
 #include "apps/icons/repl.h"
+#include "apps/icons/espnow.h"
+#include "apps/icons/cpumon.h"
+#include "apps/icons/wifi_3.h"
+#include "apps/icons/battery.h"
+#include "apps/icons/info.h"
+#include "apps/icons/bluetooth.h"
 
 // Libs
 #include <WiFi.h> // for setWiFiTxPower
@@ -90,33 +96,92 @@ void LauncherApp::run() {
         lilka::controller.setAutoRepeat(button, 10, 300);
     }
 
+    item_t root_item = ITEM::SUBMENU(
+        K_S_LAUNCHER_MAIN_MENU,
+        {
+            ITEM::SUBMENU(K_S_LAUNCHER_APPS, buildAppsMenu(), &demos_img, lilka::colors::Pink),
+            ITEM::APP(
+                K_S_LAUNCHER_FMANAGER,
+                [this]() { this->runApp<FileManagerApp>("/"); },
+                &sdcard_img,
+                lilka::colors::Arylide_yellow
+            ),
+            ITEM::APP(
+                K_S_LAUNCHER_USB_DRIVE, [this]() { this->runApp<USBDriveApp>(); }, &memory_img, lilka::colors::Mint
+            ),
+            ITEM::SUBMENU(K_S_LAUNCHER_DEV_MENU, buildDevMenu(), &dev_img, lilka::colors::Jasmine),
+            ITEM::SUBMENU(K_S_LAUNCHER_SERVICES, buildServicesMenu(), &services_img, lilka::colors::White),
+            ITEM::SUBMENU(K_S_SETTINGS, buildSettingsMenu(), &settings_img, lilka::colors::Orchid),
+            ITEM::APP("Franky Chat", [this]() { this->runApp<FileManagerApp>("/"); }, &espnow_img, lilka::colors::White
+            ),
+        }
+    );
+    // Only the root/main screen is a grid - every submenu opened from here
+    // defaults to LIST via item_t's own default, unless a specific
+    // SUBMENU(...) call opts into GRID via its optional layout argument.
+    showMenu(root_item.name, root_item.submenu, false, lilka::MenuLayout::GRID);
+}
+
+// --- Repeated item-shape extractions --------------------------------------
+
+item_t LauncherApp::serviceToggleItem(const char* name, std::function<bool()> getEnabled, std::function<void(bool)> setEnabled) {
+    return ITEM::MENU(
+        name,
+        [getEnabled, setEnabled]() { setEnabled(!getEnabled()); },
+        nullptr,
+        lilka::colors::White,
+        [getEnabled](void* item) {
+            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+            menuItem->postfix = getEnabled() ? K_S_ON : K_S_OFF;
+        }
+    );
+}
+
+item_t LauncherApp::statusBarModeItem(
+    const char* name, std::function<uint8_t()> getMode, std::function<void(uint8_t)> setMode,
+    std::vector<String> labels, const menu_icon_t* icon
+) {
+    return ITEM::MENU(
+        name,
+        [getMode, setMode]() { setMode(getMode() + 1); },
+        icon,
+        lilka::colors::White,
+        [getMode, labels](void* item) {
+            lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+            uint8_t mode = getMode();
+            menuItem->postfix = (mode < labels.size()) ? labels[mode] : labels.back();
+        }
+    );
+}
+
+// --- Item tree builders ----------------------------------------------------
+
+ITEM_LIST LauncherApp::buildDemosMenu() {
+    return {
+        ITEM::APP(K_S_LAUNCHER_LINES, [this]() { this->runApp<DemoLines>(); }),
+        ITEM::APP(K_S_LAUNCHER_DISK, [this]() { this->runApp<DiskApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_TRANSFORM, [this]() { this->runApp<TransformApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_BALL, [this]() { this->runApp<BallApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_CUBE, [this]() { this->runApp<CubeApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_EPILEPSY, [this]() { this->runApp<EpilepsyApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_PET_PET, [this]() { this->runApp<PetPetApp>(); }),
+    };
+}
+
+ITEM_LIST LauncherApp::buildTestsMenu() {
+    return {
+        ITEM::APP(K_S_LAUNCHER_KEYBOARD, [this]() { this->runApp<KeyboardApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_SPI_TEST, [this]() { this->runApp<UserSPIApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_I2C_SCANNER, [this]() { this->runApp<ScanI2CApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_COMBO, [this]() { this->runApp<ComboApp>(); }),
+        ITEM::APP(K_S_LAUNCHER_CALLBACK_TEST, [this]() { this->runApp<CallBackTestApp>(); }),
+    };
+}
+
+ITEM_LIST LauncherApp::buildAppsMenu() {
     ITEM_LIST appsItems = {
-        ITEM::SUBMENU(
-            K_S_LAUNCHER_DEMOS,
-            {
-                ITEM::APP(K_S_LAUNCHER_LINES, [this]() { this->runApp<DemoLines>(); }),
-                ITEM::APP(K_S_LAUNCHER_DISK, [this]() { this->runApp<DiskApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_TRANSFORM, [this]() { this->runApp<TransformApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_BALL, [this]() { this->runApp<BallApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_CUBE, [this]() { this->runApp<CubeApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_EPILEPSY, [this]() { this->runApp<EpilepsyApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_PET_PET, [this]() { this->runApp<PetPetApp>(); }),
-            },
-            &app_group_img,
-            lilka::colors::White
-        ),
-        ITEM::SUBMENU(
-            K_S_LAUNCHER_TESTS,
-            {
-                ITEM::APP(K_S_LAUNCHER_KEYBOARD, [this]() { this->runApp<KeyboardApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_SPI_TEST, [this]() { this->runApp<UserSPIApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_I2C_SCANNER, [this]() { this->runApp<ScanI2CApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_COMBO, [this]() { this->runApp<ComboApp>(); }),
-                ITEM::APP(K_S_LAUNCHER_CALLBACK_TEST, [this]() { this->runApp<CallBackTestApp>(); }),
-            },
-            &app_group_img,
-            lilka::colors::White
-        ),
+        ITEM::SUBMENU(K_S_LAUNCHER_DEMOS, buildDemosMenu(), &app_group_img, lilka::colors::White),
+        ITEM::SUBMENU(K_S_LAUNCHER_TESTS, buildTestsMenu(), &app_group_img, lilka::colors::White),
         ITEM::APP(K_S_LAUNCHER_LILLOOPS, [this]() { this->runApp<LilLoopsApp>(); }, &lilloops_img, lilka::colors::White),
         ITEM::APP(K_S_LAUNCHER_LILCATALOG, [this]() { this->runApp<LilCatalogApp>(); }, &lilcat_img, lilka::colors::White),
         ITEM::APP(K_S_LAUNCHER_LILTRACKER, [this]() { this->runApp<LilTrackerApp>(); }, &liltracker_img, lilka::colors::White),
@@ -129,365 +194,214 @@ void LauncherApp::run() {
     for (auto& item : loadCatalogItems()) {
         appsItems.push_back(std::move(item));
     }
-
-    item_t root_item = ITEM::SUBMENU(
-        K_S_LAUNCHER_MAIN_MENU,
-        {
-            ITEM::SUBMENU(K_S_LAUNCHER_APPS, appsItems, &demos_img, lilka::colors::Pink),
-            ITEM::APP(
-                K_S_LAUNCHER_FMANAGER,
-                [this]() { this->runApp<FileManagerApp>("/"); },
-                &sdcard_img,
-                lilka::colors::Arylide_yellow
-            ),
-            ITEM::APP(
-                K_S_LAUNCHER_USB_DRIVE, [this]() { this->runApp<USBDriveApp>(); }, &memory_img, lilka::colors::Mint
-            ),
-            ITEM::SUBMENU(
-                K_S_LAUNCHER_DEV_MENU,
-                {
-                    ITEM::APP(K_S_LAUNCHER_LIVE_LUA, [this]() { this->runApp<LuaLiveRunnerApp>(); }, 
-                        &lua_live_img, lilka::colors::White
-                    ),
-                    ITEM::APP(K_S_LAUNCHER_LUA_REPL, [this]() { this->runApp<LuaReplApp>(); }, 
-                        &repl_img, lilka::colors::White
-                    ),
-                },
-                &dev_img,
-                lilka::colors::Jasmine
-            ),
-            ITEM::SUBMENU(
-                K_S_LAUNCHER_SERVICES,
-                {
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_WEB,
-                        {
-                            ITEM::MENU(
-                                K_S_STATUS,
-                                [this]() {
-                                    WebService* webService = static_cast<WebService*>(ksystem.services["web"]);
-                                    webService->setEnabled(!webService->getEnabled());
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    WebService* webService = static_cast<WebService*>(ksystem.services["web"]);
-                                    menuItem->postfix = webService->getEnabled() ? K_S_ON : K_S_OFF;
-                                }
-                            ),
-                        }
-                    ),
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_TELNET,
-                        {
-                            ITEM::MENU(
-                                K_S_STATUS,
-                                [this]() {
-                                    TelnetService* telnetService =
-                                        static_cast<TelnetService*>(ksystem.services["telnet"]);
-                                    telnetService->setEnabled(!telnetService->getEnabled());
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    TelnetService* telnetService =
-                                        static_cast<TelnetService*>(ksystem.services["telnet"]);
-                                    menuItem->postfix = telnetService->getEnabled() ? K_S_ON : K_S_OFF;
-                                }
-                            ),
-                        }
-                    ),
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_FTP,
-                        {
-                            ITEM::MENU(
-                                K_S_STATUS,
-                                [this]() {
-                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                    ftpService->setEnabled(!ftpService->getEnabled());
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                    menuItem->postfix = ftpService->getEnabled() ? K_S_ON : K_S_OFF;
-                                }
-                            ),
-                            ITEM::MENU(
-                                K_S_LAUNCHER_FTP_USER,
-                                nullptr, 
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                    menuItem->postfix = ftpService->getUser();
-                                }
-                            ),
-                            ITEM::MENU(
-                                K_S_LAUNCHER_FTP_PASSWORD,
-                                [this]() {
-                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                    ftpService->createPassword();
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
-                                    menuItem->postfix = ftpService->getPassword();
-                                }
-                            ),
-                            ITEM::MENU(
-                                K_S_LAUNCHER_FTP_IP,
-                                nullptr,
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    NetworkService* networkService =
-                                        static_cast<NetworkService*>(ksystem.services["network"]);
-                                    menuItem->postfix = networkService->getipAddr();
-                                }
-                            ),
-                        }
-                    ),
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_MDNS,
-                        {
-                            ITEM::MENU(
-                                K_S_STATUS,
-                                [this]() {
-                                    MDNSService* mdnsService =
-                                        static_cast<MDNSService*>(ksystem.services["mdns"]);
-                                    mdnsService->setEnabled(!mdnsService->getEnabled());
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    MDNSService* mdnsService =
-                                        static_cast<MDNSService*>(ksystem.services["mdns"]);
-                                    menuItem->postfix = mdnsService->getEnabled() ? K_S_ON : K_S_OFF;
-                                }
-                            ),
-                            ITEM::MENU(
-                                K_S_LAUNCHER_MDNS_HOSTNAME,
-                                [this]() { this->setMDNSHostname(); },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    MDNSService* mdnsService =
-                                        static_cast<MDNSService*>(ksystem.services["mdns"]);
-                                    menuItem->postfix = mdnsService->getFullHostname();
-                                }
-                            ),
-                        }
-                    ),
-                },
-                &services_img,
-                lilka::colors::White
-            ),
-            ITEM::SUBMENU(
-                K_S_SETTINGS,
-                {
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_WIFI,
-                        {
-                            ITEM::MENU(
-                                K_S_LAUNCHER_WIFI_ADAPTER,
-                                [this]() { this->wifiToggle(); },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    NetworkService* networkService =
-                                        static_cast<NetworkService*>(ksystem.services["network"]);
-                                    menuItem->postfix = networkService->getEnabled() ? K_S_ON : K_S_OFF;
-                                }
-                            ),
-                            ITEM::MENU(K_S_LAUNCHER_WIFI_NETWORKS, [this]() { this->wifiManager(); }),
-                            ITEM::MENU(K_S_LAUNCHER_WIFI_TX_POWER, [this]() { this->setWiFiTxPower(); }),
-                        }
-                    ),
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_SD,
-                        {
-                            ITEM::MENU(K_S_PARTITION_TABLE, [this]() { this->partitions(); }),
-                            ITEM::MENU(K_S_LAUNCHER_SD_FORMAT, [this]() { this->formatSD(); }),
-                            ITEM::MENU(K_S_LAUNCHER_SD_SPEED, [this]() { this->setSpiSDSpeed(); }),
-                        }
-                    ),
-                    ITEM::MENU(K_S_LAUNCHER_SOUND, [this]() { this->runApp<SoundConfigApp>(); }),
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_STATUSBAR,
-                        {
-                            ITEM::MENU(
-                                K_S_LAUNCHER_CLOCK,
-                                [this]() {
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    statusBar->setClockMode((statusBar->getClockMode() + 1));
-                                },
-                                &clock_img, 
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    switch (statusBar->getClockMode()) {
-                                        case 0:
-                                            menuItem->postfix = K_S_LAUNCHER_CLOCK_0;
-                                            break;
-                                        case 1:
-                                            menuItem->postfix = K_S_LAUNCHER_CLOCK_1;
-                                            break;
-                                        case 2:
-                                            menuItem->postfix = K_S_LAUNCHER_CLOCK_2;
-                                            break;
-                                        default:
-                                            menuItem->postfix = K_S_LAUNCHER_CLOCK_3;
-                                            break;
-                                    }
-                                }
-                            ),
-                            ITEM::MENU(
-                                K_S_LAUNCHER_MEM,
-                                [this]() {
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    statusBar->setMemMode((statusBar->getMemMode() + 1));
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    switch (statusBar->getMemMode()) {
-                                        case 0:
-                                            menuItem->postfix = K_S_LAUNCHER_MEM_0;
-                                            break;
-                                        case 1:
-                                            menuItem->postfix = K_S_LAUNCHER_MEM_1;
-                                            break;
-                                        default:
-                                            menuItem->postfix = K_S_LAUNCHER_MEM_2;
-                                            break;
-                                    }
-                                }
-                            ),
-                            ITEM::MENU(
-                                "CPU Monitor",
-                                [this]() {
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    statusBar->setCpumonMode((statusBar->getCpumonMode() + 1));
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    switch (statusBar->getCpumonMode()) {
-                                        case 0:
-                                            menuItem->postfix = K_S_LAUNCHER_MEM_0;
-                                            break;
-                                        case 1:
-                                            menuItem->postfix = K_S_LAUNCHER_MEM_1;
-                                            break;
-                                        case 2:
-                                            menuItem->postfix = K_S_LAUNCHER_BATTERY_3;
-                                            break;
-                                        default:
-                                            menuItem->postfix = K_S_LAUNCHER_MEM_2;
-                                            break;
-                                    }
-                                }
-                            ),
-                            ITEM::MENU(
-                                K_S_LAUNCHER_NETWORK,
-                                [this]() {
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    statusBar->setNetworkMode((statusBar->getNetworkMode() + 1));
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    switch (statusBar->getNetworkMode()) {
-                                        case 0:
-                                            menuItem->postfix = K_S_LAUNCHER_NETWORK_0;
-                                            break;
-                                        default:
-                                            menuItem->postfix = K_S_LAUNCHER_NETWORK_1;
-                                            break;
-                                    }
-                                }
-                            ),
-                            ITEM::MENU(
-                                K_S_LAUNCHER_BATTERY,
-                                [this]() {
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    statusBar->setBatteryMode((statusBar->getBatteryMode() + 1));
-                                },
-                                nullptr,
-                                lilka::colors::White,
-                                [this](void* item) {
-                                    lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
-                                    auto statusBar = static_cast<StatusBarApp*>(ksystem.apps.getpanel());
-                                    switch (statusBar->getBatteryMode()) {
-                                        case 0:
-                                            menuItem->postfix = K_S_LAUNCHER_BATTERY_0;
-                                            break;
-                                        case 1:
-                                            menuItem->postfix = K_S_LAUNCHER_BATTERY_1;
-                                            break;
-                                        case 2:
-                                            menuItem->postfix = K_S_LAUNCHER_BATTERY_2;
-                                            break;
-                                        default:
-                                            menuItem->postfix = K_S_LAUNCHER_BATTERY_3;
-                                            break;
-                                    }
-                                }
-                            ),
-                        }
-                    ),
-                    ITEM::SUBMENU(
-                        "Location",
-                        {
-                            ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
-                            ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
-                        }
-                    ),
-                    ITEM::SUBMENU(
-                        "Time & Date",
-                        {
-                            ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
-                            ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
-                        }
-                    ),
-                    ITEM::SUBMENU(
-                        K_S_LAUNCHER_ABOUT,
-                        {
-                            ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
-                            ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
-                        }
-                    ),
-                    ITEM::MENU(K_S_LAUNCHER_FACTORY_RESET, [this]() { this->factoryReset(); }),
-                    ITEM::MENU(K_S_LAUNCHER_REBOOT, []() { esp_restart(); }),
-                },
-                &settings_img,
-                lilka::colors::Orchid
-            ),
-        }
-    );
-    showMenu(root_item.name, root_item.submenu, false);
+    return appsItems;
 }
-void LauncherApp::showMenu(const char* title, ITEM_LIST& list, bool back) {
+
+ITEM_LIST LauncherApp::buildDevMenu() {
+    return {
+        ITEM::APP(K_S_LAUNCHER_LIVE_LUA, [this]() { this->runApp<LuaLiveRunnerApp>(); }, &lua_live_img, lilka::colors::White),
+        ITEM::APP(K_S_LAUNCHER_LUA_REPL, [this]() { this->runApp<LuaReplApp>(); }, &repl_img, lilka::colors::White),
+    };
+}
+
+ITEM_LIST LauncherApp::buildServicesMenu() {
+    return {
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_WEB,
+            {
+                serviceToggleItem(
+                    K_S_STATUS,
+                    []() { return static_cast<WebService*>(ksystem.services["web"])->getEnabled(); },
+                    [](bool v) { static_cast<WebService*>(ksystem.services["web"])->setEnabled(v); }
+                ),
+            }
+        ),
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_TELNET,
+            {
+                serviceToggleItem(
+                    K_S_STATUS,
+                    []() { return static_cast<TelnetService*>(ksystem.services["telnet"])->getEnabled(); },
+                    [](bool v) { static_cast<TelnetService*>(ksystem.services["telnet"])->setEnabled(v); }
+                ),
+            }
+        ),
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_FTP,
+            {
+                serviceToggleItem(
+                    K_S_STATUS,
+                    []() { return static_cast<FTPService*>(ksystem.services["ftp"])->getEnabled(); },
+                    [](bool v) { static_cast<FTPService*>(ksystem.services["ftp"])->setEnabled(v); }
+                ),
+                ITEM::MENU(
+                    K_S_LAUNCHER_FTP_USER,
+                    nullptr,
+                    nullptr,
+                    lilka::colors::White,
+                    [this](void* item) {
+                        lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                        FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                        menuItem->postfix = ftpService->getUser();
+                    }
+                ),
+                ITEM::MENU(
+                    K_S_LAUNCHER_FTP_PASSWORD,
+                    [this]() {
+                        FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                        ftpService->createPassword();
+                    },
+                    nullptr,
+                    lilka::colors::White,
+                    [this](void* item) {
+                        lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                        FTPService* ftpService = static_cast<FTPService*>(ksystem.services["ftp"]);
+                        menuItem->postfix = ftpService->getPassword();
+                    }
+                ),
+                ITEM::MENU(
+                    K_S_LAUNCHER_FTP_IP,
+                    nullptr,
+                    nullptr,
+                    lilka::colors::White,
+                    [this](void* item) {
+                        lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                        NetworkService* networkService = static_cast<NetworkService*>(ksystem.services["network"]);
+                        menuItem->postfix = networkService->getipAddr();
+                    }
+                ),
+            }
+        ),
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_MDNS,
+            {
+                serviceToggleItem(
+                    K_S_STATUS,
+                    []() { return static_cast<MDNSService*>(ksystem.services["mdns"])->getEnabled(); },
+                    [](bool v) { static_cast<MDNSService*>(ksystem.services["mdns"])->setEnabled(v); }
+                ),
+                ITEM::MENU(
+                    K_S_LAUNCHER_MDNS_HOSTNAME,
+                    [this]() { this->setMDNSHostname(); },
+                    nullptr,
+                    lilka::colors::White,
+                    [this](void* item) {
+                        lilka::MenuItem* menuItem = static_cast<lilka::MenuItem*>(item);
+                        MDNSService* mdnsService = static_cast<MDNSService*>(ksystem.services["mdns"]);
+                        menuItem->postfix = mdnsService->getFullHostname();
+                    }
+                ),
+            }
+        ),
+    };
+}
+
+ITEM_LIST LauncherApp::buildSettingsMenu() {
+    return {
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_WIFI,
+            {
+                serviceToggleItem(
+                    K_S_LAUNCHER_WIFI_ADAPTER,
+                    []() { return static_cast<NetworkService*>(ksystem.services["network"])->getEnabled(); },
+                    [](bool v) { static_cast<NetworkService*>(ksystem.services["network"])->setEnabled(v); }
+                ),
+                ITEM::MENU(K_S_LAUNCHER_WIFI_NETWORKS, [this]() { this->wifiManager(); }),
+                ITEM::MENU(K_S_LAUNCHER_WIFI_TX_POWER, [this]() { this->setWiFiTxPower(); }),
+            }
+        ),
+        ITEM::MENU("Bluetooth", [this]() { this->wifiManager(); },
+        &bluetooth_img
+        ),
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_SD,
+            {
+                ITEM::MENU(K_S_PARTITION_TABLE, [this]() { this->partitions(); }),
+                ITEM::MENU(K_S_LAUNCHER_SD_FORMAT, [this]() { this->formatSD(); }),
+                ITEM::MENU(K_S_LAUNCHER_SD_SPEED, [this]() { this->setSpiSDSpeed(); }),
+            }
+        ),
+        ITEM::MENU(K_S_LAUNCHER_SOUND, [this]() { this->runApp<SoundConfigApp>(); }),
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_STATUSBAR,
+            {
+                statusBarModeItem(
+                    K_S_LAUNCHER_CLOCK,
+                    []() { return static_cast<StatusBarApp*>(ksystem.apps.getpanel())->getClockMode(); },
+                    [](uint8_t m) { static_cast<StatusBarApp*>(ksystem.apps.getpanel())->setClockMode(m); },
+                    {K_S_LAUNCHER_CLOCK_0, K_S_LAUNCHER_CLOCK_1, K_S_LAUNCHER_CLOCK_2, K_S_LAUNCHER_CLOCK_3},
+                    &clock_img
+                ),
+                statusBarModeItem(
+                    K_S_LAUNCHER_MEM,
+                    []() { return static_cast<StatusBarApp*>(ksystem.apps.getpanel())->getMemMode(); },
+                    [](uint8_t m) { static_cast<StatusBarApp*>(ksystem.apps.getpanel())->setMemMode(m); },
+                    {K_S_LAUNCHER_MEM_0, K_S_LAUNCHER_MEM_1, K_S_LAUNCHER_MEM_2},
+                    &memory_img
+                ),
+                statusBarModeItem(
+                    "CPU Monitor",
+                    []() { return static_cast<StatusBarApp*>(ksystem.apps.getpanel())->getCpumonMode(); },
+                    [](uint8_t m) { static_cast<StatusBarApp*>(ksystem.apps.getpanel())->setCpumonMode(m); },
+                    // NOTE: preserved EXACTLY as the pre-refactor switch had it, including
+                    // its apparent bugs - slot 2 uses a battery-labeled string (was
+                    // K_S_LAUNCHER_BATTERY_3 in the original switch) on a CPU-monitor
+                    // item, which is almost certainly a leftover from copy-pasting the
+                    // Battery item below. Needs a real K_S_LAUNCHER_CPUMON_* label set;
+                    // flagging here rather than guessing one. Also: StatusBarApp::
+                    // setCpumonMode() persists to NVS key "mem" (shared with Mem mode,
+                    // see statusbar.cpp) - a separate pre-existing bug in a different
+                    // file, not touched by this refactor.
+                    {K_S_LAUNCHER_MEM_0, K_S_LAUNCHER_MEM_1, K_S_LAUNCHER_BATTERY_3, K_S_LAUNCHER_MEM_2},
+                    &cpumon_img
+                ),
+                statusBarModeItem(
+                    K_S_LAUNCHER_NETWORK,
+                    []() { return static_cast<StatusBarApp*>(ksystem.apps.getpanel())->getNetworkMode(); },
+                    [](uint8_t m) { static_cast<StatusBarApp*>(ksystem.apps.getpanel())->setNetworkMode(m); },
+                    {K_S_LAUNCHER_NETWORK_0, K_S_LAUNCHER_NETWORK_1},
+                    &wifi_3_img
+                ),
+                statusBarModeItem(
+                    K_S_LAUNCHER_BATTERY,
+                    []() { return static_cast<StatusBarApp*>(ksystem.apps.getpanel())->getBatteryMode(); },
+                    [](uint8_t m) { static_cast<StatusBarApp*>(ksystem.apps.getpanel())->setBatteryMode(m); },
+                    {K_S_LAUNCHER_BATTERY_0, K_S_LAUNCHER_BATTERY_1, K_S_LAUNCHER_BATTERY_2, K_S_LAUNCHER_BATTERY_3},
+                    &battery_img
+                ),
+            }
+        ),
+        ITEM::SUBMENU(
+            "Location",
+            {
+                ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
+                ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
+            }
+        ),
+        ITEM::SUBMENU(
+            "Time & Date",
+            {
+                ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
+                ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
+            }
+        ),
+        ITEM::SUBMENU(
+            K_S_LAUNCHER_ABOUT,
+            {
+                ITEM::MENU(K_S_OS_NAME, [this]() { this->about(); }),
+                ITEM::MENU(K_S_LAUNCHER_DEVICE_INFO, [this]() { this->info(); }),
+            },
+            &info_img
+        ),
+        ITEM::MENU(K_S_LAUNCHER_FACTORY_RESET, [this]() { this->factoryReset(); }),
+        ITEM::MENU(K_S_LAUNCHER_REBOOT, []() { esp_restart(); }),
+    };
+}
+
+void LauncherApp::showMenu(const char* title, ITEM_LIST& list, bool back, lilka::MenuLayout layout) {
     int itemCount = list.size();
     lilka::Menu menu(title);
+    menu.setLayout(layout);
     for (int i = 0; i < list.size(); i++) {
         menu.addItem(list[i].name, list[i].icon, list[i].color);
     }
@@ -496,6 +410,20 @@ void LauncherApp::showMenu(const char* title, ITEM_LIST& list, bool back) {
         menu.addItem(K_S_MENU_BACK);
     }
     while (1) {
+        // Re-assert this level's canvas/statusbar state — matters not just on
+        // first entry, but every time we regain control after a child submenu
+        // (which may have changed it) returns.
+        if (layout == lilka::MenuLayout::LIST) {
+            // set fullscreen flag, hiding the statusbar
+            setFlags(APP_FLAG_FULLSCREEN);
+        } else {
+            // clear it, restoring the normal statusbar layout
+            setFlags(APP_FLAG_DEFAULT);
+        }
+        initCanvas();
+
+    // while (!menu.isFinished()) {
+    // while (1) {
         while (!menu.isFinished()) {
             for (int i = 0; i < list.size(); i++) {
                 if (list[i].update != nullptr) {
@@ -522,7 +450,10 @@ void LauncherApp::showMenu(const char* title, ITEM_LIST& list, bool back) {
             item.callback();
         }
         if (!item.submenu.empty()) {
-            showMenu(item.name, item.submenu);
+            // Each SUBMENU item carries its own preferred layout (default
+            // LIST) - lets any submenu opt into GRID independently of
+            // whatever layout its parent menu is using.
+            showMenu(item.name, item.submenu, true, item.layout);
         }
     }
 }

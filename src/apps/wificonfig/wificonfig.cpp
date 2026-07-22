@@ -14,6 +14,7 @@
 #include "keira/utils/string.h"
 
 WiFiConfigApp::WiFiConfigApp() : App("WiFi") {
+    setFlags(APP_FLAG_FULLSCREEN);
 }
 String WiFiConfigApp::getEncryptionTypeStr(uint8_t encryptionType) {
     switch (encryptionType) {
@@ -107,7 +108,7 @@ void WiFiConfigApp::run() {
                 signalStrength = 0;
             }
         }
-        menu_icon_t* icons[] = {&wifi_0_img, &wifi_1_img, &wifi_2_img, &wifi_3_img};
+        const menu_icon_t* icons[] = {&wifi_0_img, &wifi_1_img, &wifi_2_img, &wifi_3_img};
         menu.addItem(
             networks[i],
             icons[signalStrength],

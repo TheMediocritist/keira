@@ -63,7 +63,7 @@ bool StatusBarApp::removeWidget(uint8_t id) {
 
 const uint16_t leftMargin = 24;
 const uint16_t rightMargin = 24;
-const uint16_t* wifiIcons[] = {wifi_0_img, wifi_1_img, wifi_2_img, wifi_3_img};
+const menu_icon_t* wifiIcons[] = {&wifi_0_img, &wifi_1_img, &wifi_2_img, &wifi_3_img};
 
 void StatusBarApp::run() {
     while (1) {
@@ -211,7 +211,7 @@ int StatusBarApp::drawMem(lilka::Canvas* canvas) {
         barWidthPSRAM = (barWidthPSRAM > 1) ? barWidthPSRAM : 1;
         canvas->fillRect(padding, padding + 1, barWidthRAM, barHeight, colorRAM);
         canvas->fillRect(padding, padding * 2 + barHeight + 1, barWidthPSRAM, barHeight, colorPSRAM);
-        canvas->draw16bitRGBBitmapWithTranColor(0, 9, mem_img, lilka::colors::Black, 24, 24);
+        drawMonoIcon(canvas, &mem_img, 0, 9);
         return 24;
     } else {
         
@@ -224,7 +224,7 @@ int StatusBarApp::drawMem(lilka::Canvas* canvas) {
         barWidthPSRAM = (barWidthPSRAM > 1) ? barWidthPSRAM : 1;
         canvas->fillRect(padding, 9, barWidthRAM, barHeight, colorRAM);
         canvas->fillRect(padding, 17, barWidthPSRAM, barHeight, colorPSRAM);
-        canvas->draw16bitRGBBitmapWithTranColor(0, 9, mem_img, lilka::colors::Black, 24, 24);
+        drawMonoIcon(canvas, &mem_img, 0, 9);
 
         canvas->setFont(FONT_5x8);
         canvas->setTextSize(1);
@@ -268,7 +268,7 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
         int16_t barWidthCPU2 = barWidth * cpu2 / 100;
         canvas->fillRect(padding, 9, barWidthCPU1, barHeight, colorCPU1);
         canvas->fillRect(padding, 17, barWidthCPU2, barHeight, colorCPU2);
-        canvas->draw16bitRGBBitmapWithTranColor(0, 0, cpumon_img, lilka::colors::Black, 24, 24);
+        drawMonoIcon(canvas, &cpumon_img, 0, 0);
         return 24;
     } else if (cpumonMode == 2) {
         // draw text only
@@ -298,7 +298,7 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
         int16_t barWidthCPU2 = barWidth * cpu2 / 100;
         canvas->fillRect(padding, padding, barWidthCPU1, barHeight, colorCPU1);
         canvas->fillRect(padding, padding + barHeight + 2, barWidthCPU2, barHeight, colorCPU2);
-        canvas->draw16bitRGBBitmapWithTranColor(0, 0, cpumon_img, lilka::colors::White, 24, 24);
+        drawMonoIcon(canvas, &cpumon_img, 0, 0);
 
 
         // add text beside the icon
@@ -326,15 +326,15 @@ int StatusBarApp::drawCpumon(lilka::Canvas* canvas) {
 int StatusBarApp::drawNetwork(lilka::Canvas* canvas) {
     NetworkService* networkService = static_cast<NetworkService*>(ksystem.services["network"]);
 
-    const uint16_t* stateIcons[] = {
-        wifi_disabled_img, // NETWORK_STATE_DISABLED = 0
-        wifi_offline_img, // NETWORK_STATE_OFFLINE  = 1
-        wifi_connecting_img
+    const menu_icon_t* stateIcons[] = {
+        &wifi_disabled_img, // NETWORK_STATE_DISABLED = 0
+        &wifi_offline_img, // NETWORK_STATE_OFFLINE  = 1
+        &wifi_connecting_img
     };
 
     // Check if network service is runing
     if (networkService == NULL) {
-        canvas->draw16bitRGBBitmapWithTranColor(0, 4, stateIcons[NETWORK_STATE_DISABLED], lilka::colors::White, 24, 24);
+        drawMonoIcon(canvas, stateIcons[NETWORK_STATE_DISABLED], 0, 4);
         return 24;
     }
 
@@ -343,12 +343,12 @@ int StatusBarApp::drawNetwork(lilka::Canvas* canvas) {
 
     // Draw network state icon(Not online)
     if (netState != NETWORK_STATE_ONLINE) {
-        canvas->draw16bitRGBBitmapWithTranColor(0, 4, stateIcons[netState], lilka::colors::White, 24, 24);
+        drawMonoIcon(canvas, stateIcons[netState], 0, 4);
         return 24;
     }
 
     // Draw signal strength
-    canvas->draw16bitRGBBitmapWithTranColor(0, 4, wifiIcons[networkService->getsignalStrength()], lilka::colors::White, 24, 24);
+    drawMonoIcon(canvas, wifiIcons[networkService->getsignalStrength()], 0, 4);
 
     return 24;
 }
@@ -356,21 +356,21 @@ int StatusBarApp::drawNetwork(lilka::Canvas* canvas) {
 int StatusBarApp::drawBattery(lilka::Canvas* canvas) {
     auto level = lilka::battery.readLevel();
     auto xOffset = 0;
-    const uint16_t* icon = nullptr;
+    const menu_icon_t* icon = nullptr;
     canvas->setTextSize(2);
     if (batteryMode == 1 || batteryMode == 2) {
         if (level == -1) {
-            icon = battery_absent_img;
+            icon = &battery_absent_img;
         } else if (level <= 10) {
-            icon = battery_danger_img;
+            icon = &battery_danger_img;
         } else {
-            icon = battery_img;
+            icon = &battery_img;
         }
     }
 
     if (icon) {
         // canvas->fillRect(0, 4, 30, 24, lilka::colors::White);
-        canvas->draw16bitRGBBitmapWithTranColor(0, 4, icon, lilka::colors::White, 24, 24);
+        drawMonoIcon(canvas, icon, 0, 4);
         // fill battery level
         if (level > -1) {
             // clang-format off

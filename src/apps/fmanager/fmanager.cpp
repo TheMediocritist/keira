@@ -9,6 +9,7 @@ FileManagerApp::FileManagerApp(const String& path) :
     dirLoadProgress(K_S_FMANAGER_LOADING, "") {
     // MISC APP OPTIONS:
     setktStackSize(8192);
+    setFlags(APP_FLAG_FULLSCREEN);
     // FILE OPTIONS MENU SETUP:
     fileOptionsMenu.setTitle(K_S_FMANAGER_OPTIONS);
     fileOptionsMenu.addItem(
@@ -258,7 +259,7 @@ String FileManagerApp::getFileMD5(const String& file_path) {
 }
 
 FMEntry FileManagerApp::pathToEntry(const String& path) {
-    FMEntry newEntry;
+    FMEntry newEntry{}; // added initializer
     bool statPerformed = false;
     strcpy(newEntry.path, lilka::fileutils.getParentDirectory(path).c_str());
     strcpy(newEntry.name, basename(path.c_str()));
@@ -273,11 +274,13 @@ FMEntry FileManagerApp::pathToEntry(const String& path) {
             statPerformed = true;
         }
     }
-    // Probably we don't need a whole structure, so took only interesting values
-    newEntry.st_size = tmpStat.st_size;
-    newEntry.st_mode = tmpStat.st_mode;
 
     if (statPerformed) {
+        // Probably we don't need a whole structure, so took only interesting values
+        // Moved inside test so we don't copy garbage
+        newEntry.st_size = tmpStat.st_size;
+        newEntry.st_mode = tmpStat.st_mode;
+
         if (S_ISDIR(newEntry.st_mode)) {
             newEntry.type = FT_DIR;
             newEntry.icon = FT_DIR_ICON;
@@ -937,7 +940,7 @@ bool FileManagerApp::fileListMenuLoadDir() {
 
         // Skip current directory and top level entries
         if (filename != "." && filename != "..") {
-            FMEntry newEntry;
+            FMEntry newEntry{}; // added initializer
             // Handle dirs immediately
             if (dir_entry->d_type == DT_DIR) {
                 // create entry inplace without stat
@@ -1337,20 +1340,21 @@ void FileManagerApp::spaceUsageUpdate() {
 }
 void FileManagerApp::drawStatusBar() {
     spaceUsageUpdate();
-    canvas->fillRect(
-        0, canvas->height() - STATUS_BAR_HEIGHT, canvas->width(), STATUS_BAR_HEIGHT, STATUS_BAR_FILL_COLOR
-    );
+    // canvas->fillRect(
+    //     0, canvas->height() - STATUS_BAR_HEIGHT, canvas->width(), STATUS_BAR_HEIGHT, STATUS_BAR_FILL_COLOR
+    // );
     // Uncomment those to get an idea where is x, and where is y
     // Draw xy
     //canvas->drawLine(0, 0, 50, 0, lilka::colors::Red);
     //canvas->drawLine(0, 0, 0, 50, lilka::colors::Blue);
     // canvas->printf("Height %d, width %d", canvas->height(), canvas->width());
 
-    canvas->setCursor(STATUS_BAR_SAFE_DISTANCE, canvas->height() - 20 / 2); // FONT_Y / 2
-    canvas->setFont(FONT_8x13);
+    canvas->setCursor(canvas->width() * 0.5, canvas->height() - 24 );
+    canvas->setTextSize(1);
+    canvas->setFont(FONT_6x12);
 
     canvas->setTextBound(
-        STATUS_BAR_SAFE_DISTANCE, canvas->height() - STATUS_BAR_HEIGHT, STATUS_BAR_WIDTH, STATUS_BAR_HEIGHT
+        canvas->width() / 2, canvas->height() / 2, canvas->width() / 2, canvas->height() / 2
     );
     // Show errno if set
     if (errno != 0) {
@@ -1359,19 +1363,29 @@ void FileManagerApp::drawStatusBar() {
         errno = 0;
     }
     if ((millis() - errnoTime) <= FM_ERRNO_TIME) {
-        canvas->setTextColor(lilka::colors::Red);
-        canvas->printf("%s", errnoStr.c_str());
+        canvas->setTextColor(lilka::colors::Black);
+        String viewStr = StringFormat("%s", errnoStr.c_str());
+        uint16_t textWidth = lilka::getTextWidth(FONT_6x12, viewStr.c_str());
+        canvas->setCursor(canvas->width() - 20 - textWidth, canvas->height() - 20);
+        canvas->print(viewStr);
         return;
     }
     // Other significant data to show
     if (mode == FM_MODE_SELECT) {
-        canvas->setTextColor(lilka::colors::White);
-        canvas->printf(K_S_FMANAGER_SELECTED_FILES_FMT, selectedDirEntries.size());
+        canvas->setTextColor(lilka::colors::Black);
+        String selectStr = StringFormat(K_S_FMANAGER_SELECTED_FILES_FMT, selectedDirEntries.size());
+        uint16_t textWidth = lilka::getTextWidth(FONT_6x12, selectStr.c_str());
+        canvas->setCursor(canvas->width() - 20 - textWidth, canvas->height() - 20);
+        canvas->print(selectStr);
     } else if (mode == FM_MODE_VIEW) {
-        canvas->setTextColor(lilka::colors::White);
+        canvas->setTextColor(lilka::colors::Black);
         auto fileListMenuIndex = fileListMenu.getCursor();
         auto dirLength = currentDirEntries.size();
-        if (fileListMenuIndex != dirLength)
-            canvas->printf("(%s) [ %d / %d ] ", spaceUsageStr.c_str(), fileListMenuIndex + 1, dirLength);
+        String viewStr = StringFormat("(%s) [ %d / %d ] ", spaceUsageStr.c_str(), fileListMenuIndex + 1, dirLength);
+        uint16_t textWidth = lilka::getTextWidth(FONT_6x12, viewStr.c_str());
+        // if (fileListMenuIndex != dirLength) {
+        canvas->setCursor(canvas->width() - 20 - textWidth, canvas->height() - 20);
+        canvas->print(viewStr);
+        // }
     }
 }
